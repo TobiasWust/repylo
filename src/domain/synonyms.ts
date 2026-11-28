@@ -102,7 +102,7 @@ export const synonyms: Readonly<Record<string, readonly string[]>> = {
   machine_chest_press: ["Chest Press", "Brustdrücken Maschine", "Bankdrücken Maschine", "Brustpresse sitzend"],
   incline_machine_press: ["Schrägbank Maschine", "Schrägbankpresse", "Incline Chest Press", "Obere Brustpresse"],
   smith_bench_press: ["Bankdrücken Smith Machine", "Smith Bench"],
-  pec_deck: ["Butterfly", "Fly-Maschine", "Pec Fly", "Brustmaschine Flys"],
+  pec_deck: ["Butterfly", "Fly-Maschine", "Pec Fly", "Brustmaschine Flys", "Crossover-Maschine", "Chest Fly Maschine"],
   cable_fly: ["Cable Crossover", "Crossover", "Kabelzug Flys", "Kabel-Butterfly"],
   reverse_fly: ["Reverse Butterfly", "Reverse Pec Deck", "Hintere Schulter Maschine", "Rear Delt Maschine"],
   face_pull: ["Facepulls", "Gesichtszug"],
