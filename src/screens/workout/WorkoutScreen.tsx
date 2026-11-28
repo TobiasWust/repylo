@@ -39,6 +39,8 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
   // A workout that was already finished when opened (e.g. from History) is
   // being looked at, not trained: everything starts collapsed.
   const [reviewing] = useState(() => workout?.finishedAt != null);
+  // Finished before this "Done": the button goes, the summary sheet can stay open.
+  const finishedBefore = workout?.finishedAt != null && sheet !== "summary";
   // One exercise is open at a time; the rest show one line each. Starts on the
   // first exercise with sets left. null = all collapsed on purpose.
   const [chosen, setChosen] = useState<string | null | undefined>(() =>
@@ -239,23 +241,25 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
         </button>
       </div>
 
-      <div className="action-grid">
-        <button className="button" onClick={() => setMore(!more)} aria-expanded={more}>
+      {/* A finished workout (opened from History, or logged afterwards) has
+          nothing left to finish: just "More", and back to leave. */}
+      <div className={finishedBefore ? "" : "action-grid"}>
+        <button className={`button ${finishedBefore ? "full" : ""}`} onClick={() => setMore(!more)} aria-expanded={more}>
           <Icon name="more" /> {t("Mehr", "More")}
         </button>
-        <button
-          className="button pink"
-          onClick={() => {
-            // Only the first "Done" sets the end time: reopening a workout from
-            // History to fix a number must not stretch it to hours or days.
-            if (workout.finishedAt === null) actions.updateWorkout(workout.id, { finished: true });
-            // An empty workout has nothing to summarise.
-            if (workout.exercises.some((e) => e.sets.some(hasValue))) setSheet("summary");
-            else back();
-          }}
-        >
-          <Icon name="check" /> {t("Fertig", "Done")}
-        </button>
+        {!finishedBefore && (
+          <button
+            className="button pink"
+            onClick={() => {
+              actions.updateWorkout(workout.id, { finished: true });
+              // An empty workout has nothing to summarise.
+              if (workout.exercises.some((e) => e.sets.some(hasValue))) setSheet("summary");
+              else back();
+            }}
+          >
+            <Icon name="check" /> {t("Fertig", "Done")}
+          </button>
+        )}
       </div>
       {more && (
         <div className="chips center">
