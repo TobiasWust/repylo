@@ -65,6 +65,7 @@ const baselineKg: Record<string, number> = {
   incline_machine_press: 55,
   machine_shoulder_press: 45,
   pec_deck: 50,
+  crossover_machine: 45,
   reverse_fly: 35,
   machine_lateral_raise: 30,
   preacher_curl: 30,

@@ -30,6 +30,7 @@ export const eitherSide: ReadonlySet<string> = new Set([
   "overhead_triceps",
   "cable_lateral_raise",
   "cable_fly",
+  "crossover_machine",
   "lat_pulldown",
   "cable_row",
   "machine_row",

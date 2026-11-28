@@ -231,6 +231,18 @@ const tips: Record<string, Tips> = {
     de: ["Polster am oberen Rücken, Füße fest", "Aus der Hüfte aufrichten, nicht ins Hohlkreuz", "Kontrolliert zurück, kein Schwung"],
     en: ["Pad on your upper back, feet planted", "Extend from the hips, don't overarch", "Return under control, no swinging"],
   },
+  crossover_machine: {
+    de: [
+      "Griffe auf Schulterhöhe oder etwas darüber starten",
+      "Arme leicht gebeugt im Halbkreis nach unten vor den Körper",
+      "Unten kurz zusammendrücken, langsam zurück in die Dehnung",
+    ],
+    en: [
+      "Start with the handles at or slightly above shoulder height",
+      "Arms slightly bent, sweep down in an arc in front of you",
+      "Squeeze briefly at the bottom, return slowly into the stretch",
+    ],
+  },
   hammer_curl: {
     de: ["Daumen zeigen nach oben", "Ellbogen ruhig am Körper", "Abwechselnd oder gleichzeitig, aber kontrolliert"],
     en: ["Thumbs point up", "Elbows still at your sides", "Alternate or together, but controlled"],

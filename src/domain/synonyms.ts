@@ -102,7 +102,8 @@ export const synonyms: Readonly<Record<string, readonly string[]>> = {
   machine_chest_press: ["Chest Press", "Brustdrücken Maschine", "Bankdrücken Maschine", "Brustpresse sitzend"],
   incline_machine_press: ["Schrägbank Maschine", "Schrägbankpresse", "Incline Chest Press", "Obere Brustpresse"],
   smith_bench_press: ["Bankdrücken Smith Machine", "Smith Bench"],
-  pec_deck: ["Butterfly", "Fly-Maschine", "Pec Fly", "Brustmaschine Flys", "Crossover-Maschine", "Chest Fly Maschine"],
+  pec_deck: ["Butterfly", "Fly-Maschine", "Pec Fly", "Brustmaschine Flys", "Chest Fly Maschine"],
+  crossover_machine: ["Crossover Maschine", "Chest Crossover", "Brust-Crossover", "Decline Fly Maschine"],
   cable_fly: ["Cable Crossover", "Crossover", "Kabelzug Flys", "Kabel-Butterfly"],
   reverse_fly: ["Reverse Butterfly", "Reverse Pec Deck", "Hintere Schulter Maschine", "Rear Delt Maschine"],
   face_pull: ["Facepulls", "Gesichtszug"],
@@ -150,8 +151,12 @@ export const notTheSame: Readonly<Record<string, { de: string; en: string }>> = 
     en: "Not the same as the incline machine: you push straight forward – the whole chest.",
   },
   pec_deck: {
-    de: "Nicht dasselbe wie die Brustpresse: Die Arme bleiben fast gestreckt und schließen im Bogen – reine Brustarbeit, kein Trizeps.",
+    de: "Nicht dasselbe wie die Brustpresse: Die Arme bleiben fast gestreckt und schließen waagerecht nach vorn – reine Brustarbeit, kein Trizeps. Die Crossover-Maschine führt die Arme dagegen nach unten.",
     en: "Not the same as the chest press: arms stay almost straight and close in an arc – chest only, no triceps.",
+  },
+  crossover_machine: {
+    de: "Nicht dasselbe wie die Butterfly-Maschine: Die Arme gehen im Halbkreis von oben nach unten – betont eher die untere Brust, wie Kabel-Crossover von oben.",
+    en: "Not the same as the pec deck: the arms sweep down in an arc – more lower chest, like a high-to-low cable crossover.",
   },
   reverse_fly: {
     de: "Nicht dasselbe wie der Butterfly: gleiche Maschine, aber andersherum – trainiert die hintere Schulter.",

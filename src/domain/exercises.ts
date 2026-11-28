@@ -77,6 +77,7 @@ const defs: Def[] = [
   ["machine_chest_press", "Brustpresse (Maschine)", "Machine Chest Press", "machine", "weight", "push", ["chest"], ["triceps", "shoulders"], ["db_bench_press", "dips"]],
   ["pec_deck", "Butterfly (Maschine)", "Pec Deck", "machine", "weight", "push", ["chest"], [], ["cable_fly"]],
   ["cable_fly", "Cable Flys", "Cable Fly", "cable", "weight", "push", ["chest"], ["shoulders"], ["pec_deck"]],
+  ["crossover_machine", "Crossover-Maschine", "Chest Crossover Machine", "machine", "weight", "push", ["chest"], ["shoulders"], ["cable_fly", "pec_deck"]],
   ["dips", "Dips", "Dips", "bodyweight", "bodyweight", "push", ["chest", "triceps"], ["shoulders"], ["close_grip_bench", "machine_chest_press"]],
   ["push_up", "Liegestütze", "Push-Up", "bodyweight", "bodyweight", "push", ["chest"], ["triceps", "shoulders"], ["db_bench_press"]],
   // Back
