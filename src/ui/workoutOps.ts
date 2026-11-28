@@ -10,8 +10,12 @@ import { estimateStart } from "../domain/estimate";
  * until Evolu's query refreshes, so we return a placeholder object with the
  * new id that callers can add exercises to immediately.
  */
+/**
+ * Today's open workout, or a new one. A workout already marked done stays
+ * done: adding from outside (quick start, suggestions, stats) starts another.
+ */
 export const ensureTodayWorkout = (data: Data, actions: Actions, templateId: string | null = null): Workout => {
-  const existing = data.workouts.find((w) => w.date === today());
+  const existing = data.workouts.find((w) => w.date === today() && w.finishedAt === null);
   if (existing) {
     if (templateId && !existing.templateId) actions.updateWorkout(existing.id, { templateId });
     return existing;

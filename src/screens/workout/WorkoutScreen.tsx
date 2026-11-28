@@ -86,6 +86,11 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
     );
 
   const times = workoutTimes(workout);
+  // Adding to today's finished workout means it isn't finished after all: it
+  // opens again (no end time, "Done" is back). Older workouts keep theirs.
+  const reopenIfToday = () => {
+    if (workout.finishedAt !== null && workout.date === today()) actions.updateWorkout(workout.id, { finished: false });
+  };
   // Not-yet-started exercises in a better order (big lifts first), if it differs.
   const betterOrder = optimizedOrder(data, workout.exercises);
   const done = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
@@ -331,6 +336,7 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           exclude={exclude}
           onClose={() => setSheet(null)}
           onPick={(key) => {
+            reopenIfToday();
             setChosen(actions.addExercise(workout, key, initialSets(data, key, workout.id)));
             setSheet(null);
           }}
@@ -361,7 +367,7 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           }}
         />
       )}
-      {sheet === "copy" && <CopySheet workout={workout} onClose={() => setSheet(null)} />}
+      {sheet === "copy" && <CopySheet workout={workout} onAdded={reopenIfToday} onClose={() => setSheet(null)} />}
       {sheet === "template" && <SaveTemplateSheet workout={workout} onClose={() => setSheet(null)} />}
       {sheet === "summary" && (
         <SummarySheet

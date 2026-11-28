@@ -165,10 +165,22 @@ export const Home = () => {
             <strong>{new Date(`${selectedDay}T12:00`).toLocaleDateString(lang, { weekday: "long" })}:</strong> {dayInfo(selectedDay)}
           </p>
         )}
-        <button className="button dark big full" onClick={startToday}>
-          <Icon name={todays ? "dumbbell" : "bolt"} />
-          {todays ? t("Heutiges Training fortsetzen", "Continue today’s workout") : t("Training starten", "Start workout")}
-        </button>
+        {todays?.finishedAt != null ? (
+          // Done for today: look at it, or start another one.
+          <div className="action-grid">
+            <button className="button" onClick={() => open({ type: "workout", id: todays.id })}>
+              <Icon name="dumbbell" /> {t("Zum heutigen Training", "Today’s workout")}
+            </button>
+            <button className="button dark" onClick={startToday}>
+              <Icon name="plus" /> {t("Weiteres Training", "Another workout")}
+            </button>
+          </div>
+        ) : (
+          <button className="button dark big full" onClick={startToday}>
+            <Icon name={todays ? "dumbbell" : "bolt"} />
+            {todays ? t("Heutiges Training fortsetzen", "Continue today’s workout") : t("Training starten", "Start workout")}
+          </button>
+        )}
       </section>
 
       {data.templates.length === 0 && (data.dismissedUntil.get("plan-offer") ?? 0) < now && (

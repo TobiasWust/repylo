@@ -7,7 +7,7 @@ import { templateItems, workoutToItems } from "../../ui/workoutOps";
 import { describeSets } from "./format";
 
 /** Copy exercises from a template or an earlier workout. */
-export const CopySheet = ({ workout, onClose }: { workout: WorkoutModel; onClose: () => void }) => {
+export const CopySheet = ({ workout, onAdded, onClose }: { workout: WorkoutModel; onAdded?: () => void; onClose: () => void }) => {
   const app = useApp();
   const { t, data, actions, lang, exerciseName } = app;
   const [source, setSource] = useState<"templates" | "workouts">(data.templates.length > 0 ? "templates" : "workouts");
@@ -23,6 +23,7 @@ export const CopySheet = ({ workout, onClose }: { workout: WorkoutModel; onClose
   };
   const apply = () => {
     if (!selected) return;
+    onAdded?.();
     actions.addItems(
       workout,
       selected.items.filter((_, i) => checked.has(i)),
