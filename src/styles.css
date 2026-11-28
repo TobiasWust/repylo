@@ -1428,6 +1428,21 @@ textarea.text-input {
   fill: var(--muted);
   font-weight: 600;
 }
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--edge);
+  vertical-align: -1px;
+}
 .chart-dot {
   fill: var(--yellow);
   stroke: var(--edge);

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { getExercise, goalFor, type Goal } from "../domain/model";
 import { repRange, suggestProgression } from "../domain/progression";
 import { bodyWeightAt, exerciseSessions, records } from "../domain/stats";
+import { linkedProgress, relatedExercises } from "../domain/linked";
 import { formatDuration, formatNumber, toUnit } from "../domain/units";
 import { Icon, LineChart, Segmented } from "../ui/components";
 import { useApp } from "../ui/context";
@@ -43,15 +44,36 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
         return s.totalDistance / 1000;
     }
   };
-  const points = sessions.map((s) => ({ x: parseDay(s.date).getTime(), y: value(s), label: formatDate(s.date, lang) }));
+  // Replacement exercises the user has done (same movement on another machine):
+  // their progress can be shown together with this one, chained in percent.
+  const related = useMemo(
+    () => relatedExercises(data, exerciseKey).filter((k) => exerciseSessions(data, k).length > 0),
+    [data, exerciseKey],
+  );
+  const [linked, setLinked] = useState(false);
+  const showLinked = linked && related.length > 0 && isWeighted;
+  const chainKeys = useMemo(() => [exerciseKey, ...related], [exerciseKey, related]);
+  const dotColors = ["var(--yellow)", "var(--pink)", "var(--sky)", "var(--mint)", "var(--lavender)"];
+  const colorOf = (key: string) => dotColors[chainKeys.indexOf(key) % dotColors.length]!;
+  const chain = useMemo(() => (showLinked ? linkedProgress(data, chainKeys) : []), [showLinked, data, chainKeys]);
+  const points = showLinked
+    ? chain.map((p) => ({
+        x: parseDay(p.date).getTime(),
+        y: p.change,
+        label: `${formatDate(p.date, lang)} · ${exerciseName(getExercise(data, p.exerciseKey))}`,
+        color: colorOf(p.exerciseKey),
+      }))
+    : sessions.map((s) => ({ x: parseDay(s.date).getTime(), y: value(s), label: formatDate(s.date, lang) }));
   const format = (y: number) =>
-    metric === "duration"
-      ? formatDuration(Math.round(y))
-      : metric === "distance"
-        ? `${formatNumber(y, lang, 2)} km`
-        : metric === "reps"
-          ? formatNumber(y, lang, 0)
-          : `${formatNumber(y, lang, metric === "volume" ? 0 : 1)}`;
+    showLinked
+      ? `${y >= 0 ? "+" : "−"}${formatNumber(Math.abs(y), lang, 0)} %`
+      : metric === "duration"
+        ? formatDuration(Math.round(y))
+        : metric === "distance"
+          ? `${formatNumber(y, lang, 2)} km`
+          : metric === "reps"
+            ? formatNumber(y, lang, 0)
+            : `${formatNumber(y, lang, metric === "volume" ? 0 : 1)}`;
 
   const first = sessions[0];
   const last = sessions.at(-1);
@@ -157,10 +179,40 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
             <div className="section-row">
               <h2 className="card-title">{t("Verlauf", "Progress")}</h2>
             </div>
-            {metricOptions.length > 1 && (
+            {related.length > 0 && isWeighted && (
+              <Segmented<"one" | "linked">
+                label={t("Ähnliche Übungen", "Similar exercises")}
+                value={showLinked ? "linked" : "one"}
+                onChange={(v) => setLinked(v === "linked")}
+                options={[
+                  { value: "one", label: t("Nur diese", "Only this") },
+                  { value: "linked", label: t("Mit ähnlichen", "With similar") },
+                ]}
+              />
+            )}
+            {metricOptions.length > 1 && !showLinked && (
               <Segmented label={t("Verlauf", "Progress")} value={metric} onChange={setMetric} options={metricOptions} />
             )}
             <LineChart points={points} format={format} />
+            {showLinked && (
+              <>
+                <div className="chart-legend">
+                  {chainKeys
+                    .filter((k) => chain.some((p) => p.exerciseKey === k))
+                    .map((k) => (
+                      <span key={k}>
+                        <i style={{ background: colorOf(k) }} /> {exerciseName(getExercise(data, k))}
+                      </span>
+                    ))}
+                </div>
+                <p className="hint">
+                  {t(
+                    "Kraftentwicklung in %, über Geräte hinweg: Gewichte verschiedener Maschinen sind nicht vergleichbar, die Steigerung schon.",
+                    "Strength change in %, across machines: weights on different machines don't compare, the progress does.",
+                  )}
+                </p>
+              </>
+            )}
           </section>
 
           {progression && (

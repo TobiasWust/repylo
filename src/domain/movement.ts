@@ -88,9 +88,10 @@ const classes: Record<Movement, readonly string[]> = {
   ],
   pullover: ["straight_arm_pulldown", "db_pullover"],
   shrug: ["shrug"],
-  curl: ["barbell_curl", "db_curl", "cable_curl", "ez_curl", "egym_biceps"],
+  curl: ["barbell_curl", "db_curl", "cable_curl", "ez_curl"],
   inclineCurl: ["incline_db_curl"],
-  preacherCurl: ["preacher_curl", "concentration_curl"],
+  // Arms on a pad in front: the EGYM biceps machine works the same way.
+  preacherCurl: ["preacher_curl", "biceps_machine", "egym_biceps", "concentration_curl"],
   hammerCurl: ["hammer_curl"],
   forearm: ["reverse_curl", "wrist_curl", "dead_hang"],
   tricepsPress: ["close_grip_bench", "bench_dips"],

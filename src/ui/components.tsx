@@ -134,6 +134,8 @@ export interface Point {
   readonly x: number;
   readonly y: number;
   readonly label: string;
+  /** Dot colour, e.g. one per exercise in a linked chart. */
+  readonly color?: string;
 }
 
 /** Minimal responsive SVG line chart with tap-to-inspect. */
@@ -199,6 +201,7 @@ export const LineChart = ({
             cy={sy(p.y)}
             r={active === i ? 7 : points.length > 40 ? 2.5 : 4.5}
             className="chart-dot"
+            style={p.color ? { fill: p.color } : undefined}
             onClick={() => setActive(active === i ? null : i)}
           />
         ))}

@@ -207,6 +207,18 @@ const tips: Record<string, Tips> = {
     de: ["Beim Hochziehen Handgelenk nach außen drehen", "Oben kurz anspannen", "Langsam absenken"],
     en: ["Rotate your wrist out as you curl", "Squeeze briefly at the top", "Lower slowly"],
   },
+  biceps_machine: {
+    de: [
+      "Sitz so einstellen, dass die Ellbogen auf Höhe der Drehachse liegen",
+      "Oberarme fest auf dem Polster",
+      "Langsam absenken, unten fast gestreckt",
+    ],
+    en: [
+      "Set the seat so your elbows line up with the pivot",
+      "Upper arms firmly on the pad",
+      "Lower slowly, almost straight at the bottom",
+    ],
+  },
   hammer_curl: {
     de: ["Daumen zeigen nach oben", "Ellbogen ruhig am Körper", "Abwechselnd oder gleichzeitig, aber kontrolliert"],
     en: ["Thumbs point up", "Elbows still at your sides", "Alternate or together, but controlled"],
