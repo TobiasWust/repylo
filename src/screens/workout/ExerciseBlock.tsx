@@ -28,6 +28,8 @@ import { CoachLine } from "./CoachLine";
 import { useInitialIds } from "../../ui/motion";
 import { useSwipe } from "../../ui/swipe";
 import { ReplaceSheet } from "./ReplaceSheet";
+import { movementBenefit, varietyHint } from "../../domain/variety";
+import { initialSets as startingSets } from "../../ui/workoutOps";
 
 export const ExerciseBlock = ({
   workout,
@@ -62,6 +64,8 @@ export const ExerciseBlock = ({
   const [menu, setMenu] = useState(false);
   const [showTips, setShowTips] = useState(false);
   const [replacing, setReplacing] = useState(false);
+  // Read the clock once per mount; render must stay pure.
+  const [mountedAt] = useState(Date.now);
   // Values committed on blur aren't in `data` until Evolu's query refreshes.
   // Tapping ✓ right after typing must still see them (for PR detection).
   const pending = useRef(new Map<string, Partial<TemplateSet>>());
@@ -125,6 +129,11 @@ export const ExerciseBlock = ({
   };
 
   const doneSets = entry.sets.filter((s) => s.done).length;
+  // Weeks of only this movement for the muscle: suggest another, before any set is done.
+  const variety =
+    doneSets === 0 && (data.dismissedUntil.get(`vary:${entry.exerciseKey}`) ?? 0) < mountedAt
+      ? varietyHint(data, entry.exerciseKey, workout.id)
+      : null;
   const finished = entry.sets.length > 0 && doneSets === entry.sets.length;
 
   if (!isOpen)
@@ -273,6 +282,35 @@ export const ExerciseBlock = ({
               <small>{describeSets(app, progression.sets, exercise.metric)}</small>
             </button>
           )}
+        </div>
+      )}
+
+      {variety && (
+        <div className="progress-hint variety-hint">
+          <span>
+            {t(
+              `Seit ${variety.weeks} Wochen (${variety.sessions} Einheiten) nur diese Bewegung. Zur Abwechslung: `,
+              `Only this movement for ${variety.weeks} weeks (${variety.sessions} sessions). For a change: `,
+            )}
+            <strong>{exerciseName(getExercise(data, variety.suggestion))}</strong>
+            {movementBenefit[variety.movement] && ` – ${movementBenefit[variety.movement]![lang === "de" ? "de" : "en"]}`}.
+          </span>
+          <div className="chips">
+            <button
+              className="chip"
+              onClick={() =>
+                onOpen(
+                  actions.replaceExercise(workout, entry.id, variety.suggestion, startingSets(data, variety.suggestion, workout.id)) ??
+                    entry.id,
+                )
+              }
+            >
+              <Icon name="sync" size={16} /> {t("Heute tauschen", "Swap today")}
+            </button>
+            <button className="chip" onClick={() => actions.dismiss(`vary:${entry.exerciseKey}`, 28)}>
+              {t("Später", "Later")}
+            </button>
+          </div>
         </div>
       )}
 
