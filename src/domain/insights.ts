@@ -225,6 +225,19 @@ export const repRangeRule = (data: Data, now: string): Suggestion[] => {
     }
   if (strength.length >= 12 && strength.filter((r) => r <= 6).length / strength.length < 0.25)
     return [info("repRange:strength", "repRange", 63, { goal: "strength" })];
+  // One exercise done with 30+ reps in every set, twice in a row (often with
+  // bodyweight, e.g. calf raises): suggest a loaded version of the movement.
+  for (const key of new Set(recent.flatMap((w) => w.exercises.map((e) => e.exerciseKey)))) {
+    const ex = getExercise(data, key);
+    if (ex.pattern === "core" || ex.pattern === "cardio" || goalFor(data, key) !== "hypertrophy") continue;
+    const last2 = exerciseSessions(data, key).slice(-2);
+    if (last2.length < 2 || !last2.every((s) => s.sets.every((x) => (x.reps ?? 0) > 30))) continue;
+    const movement = movementOf(key);
+    const loaded = [...data.exercises.values()].find(
+      (e) => e.key !== key && e.metric === "weight" && e.primary[0] === ex.primary[0] && (!movement || movementOf(e.key) === movement),
+    );
+    return [info(`repRange:${key}`, "repRange", 63, { goal: "hypertrophy", exercise: key }, loaded ? [loaded.key] : [])];
+  }
   // Very light loads (30+ reps) grow muscle less reliably (Lasevicius et al. 2018).
   if (growth.length >= 12 && growth.filter((r) => r > 30).length / growth.length >= 0.5)
     return [info("repRange:hypertrophy", "repRange", 63, { goal: "hypertrophy" })];

@@ -162,13 +162,21 @@ export const suggestionText = (s: Suggestion, app: App): { title: string; text: 
               "Hardly any sets of 6 reps or fewer. Pick a weight for 3–6 reps on your main lifts.",
             ),
           }
-        : {
-            title: t("Mehr Gewicht nehmen", "Use more weight"),
-            text: t(
-              "Meist über 30 Wiederholungen. Nimm so viel Gewicht, dass du 8–12 schaffst.",
-              "Mostly over 30 reps. Use enough weight that you manage 8–12.",
-            ),
-          };
+        : p.exercise
+          ? {
+              title: t(`${ex(p.exercise)} schwerer machen`, `Make ${ex(p.exercise)} heavier`),
+              text: t(
+                `Zuletzt über 30 Wiederholungen pro Satz. Nimm Gewicht dazu, sodass 8–20 reichen${s.exerciseKeys.length ? ", z. B.:" : "."}`,
+                `Lately over 30 reps a set. Add weight so 8–20 are enough${s.exerciseKeys.length ? ", e.g.:" : "."}`,
+              ),
+            }
+          : {
+              title: t("Mehr Gewicht nehmen", "Use more weight"),
+              text: t(
+                "Meist über 30 Wiederholungen. Nimm so viel Gewicht, dass du 8–12 schaffst.",
+                "Mostly over 30 reps. Use enough weight that you manage 8–12.",
+              ),
+            };
     case "order":
       return {
         title: t(`${ex(p.exercise)} früher machen`, `Do ${ex(p.exercise)} earlier`),

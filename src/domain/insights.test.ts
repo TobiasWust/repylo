@@ -322,3 +322,16 @@ describe("coach tip", () => {
     expect(coachTip(shown)?.key).not.toBe("stretch:triceps");
   });
 });
+
+describe("too light for growth", () => {
+  it("suggests a loaded version when an exercise keeps going past 30 reps", () => {
+    const data = build([
+      { daysAgo: 2, exercises: { calf_raise_bodyweight: sets(3, null, 50) } },
+      { daysAgo: 5, exercises: { calf_raise_bodyweight: sets(3, null, 40) } },
+    ]);
+    const hint = repRangeRule(data, now).find((s) => s.params.exercise === "calf_raise_bodyweight");
+    expect(hint?.exerciseKeys).toEqual(["calf_raise_standing"]);
+    // And the next session isn't "+2.5 kg for 8 reps" after 50.
+    expect(suggestProgression(data, "calf_raise_bodyweight")?.kind).toBe("repeat");
+  });
+});

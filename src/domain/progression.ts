@@ -112,6 +112,11 @@ export const suggestProgression = (data: Data, exerciseKey: string, beforeWorkou
     return { kind: "deload", last, sets: last.sets.map((s) => ({ ...copy(s), weight, reps: Math.round((min + max) / 2) })) };
   }
 
+  // Bodyweight only and far past the rep range (e.g. 50 calf raises): there's
+  // no sensible next weight to suggest from here – the coach tip says to load
+  // it instead, so just repeat.
+  if (top === 0 && last.sets.every((s) => (s.reps ?? 0) > max + 8)) return { kind: "repeat", last, sets: last.sets.map(copy) };
+
   const reserve = repsInReserve(last.effort);
   const topSets = last.sets.filter((s) => (s.weight ?? 0) >= top);
   const allAtMax = topSets.length > 0 && topSets.every((s) => (s.reps ?? 0) + Math.max(0, reserve) >= max);
