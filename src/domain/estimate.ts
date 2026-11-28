@@ -12,8 +12,9 @@
  *
  * It's a starting point, clearly labelled as an estimate in the UI.
  */
+import { movementOf } from "./movement";
 import { addDays, today } from "./dates";
-import { incrementKg, incrementLb, minorMuscles, type Exercise, type Muscle } from "./exercises";
+import { egymReplacement, incrementKg, incrementLb, minorMuscles, type Exercise, type Muscle } from "./exercises";
 import { getExercise, goalFor, type Data, type Goal, type TemplateSet } from "./model";
 import { bodyWeightAt, exerciseSessions } from "./stats";
 import { fromUnit, toUnit } from "./units";
@@ -66,6 +67,8 @@ const baselineKg: Record<string, number> = {
   machine_lateral_raise: 30,
   preacher_curl: 30,
   biceps_machine: 30,
+  triceps_machine: 45,
+  back_extension_machine: 60,
   machine_dips: 60,
   ab_machine: 45,
   triceps_pushdown: 30,
@@ -141,6 +144,9 @@ const similarity = (a: Exercise, b: Exercise): number => {
   else if (a.primary.some((m) => b.secondary.includes(m)) || b.primary.some((m) => a.secondary.includes(m))) score += 1;
   if (a.equipment === b.equipment) score += 1;
   if (a.pattern === b.pattern) score += 1;
+  // Same movement on another machine (e.g. EGYM → gym) is the best guide of all.
+  const movement = movementOf(a.key);
+  if (movement && movement === movementOf(b.key)) score += 3;
   return score;
 };
 
@@ -152,16 +158,33 @@ export interface Estimate {
 
 const startReps: Record<Goal, number> = { strength: 5, hypertrophy: 10, endurance: 15 };
 
-export const estimateStart = (data: Data, exerciseKey: string): Estimate | null => {
+/** `reps`: estimate the weight for this many reps (e.g. a template's) instead of the goal's default. */
+export const estimateStart = (data: Data, exerciseKey: string, repsWanted?: number): Estimate | null => {
   const target = getExercise(data, exerciseKey);
   const goal = goalFor(data, exerciseKey);
-  const reps = target.equipment === "egym" && goal === "endurance" ? 20 : startReps[goal];
+  const reps = repsWanted && repsWanted > 0 ? repsWanted : target.equipment === "egym" && goal === "endurance" ? 20 : startReps[goal];
   const three = (set: TemplateSet) => [set, set, set];
 
   if (target.metric === "cardio") return null;
   if (target.metric === "time") return { sets: three({ weight: null, reps: null, duration: 30, distance: null }), basedOn: [] };
   if (target.metric === "bodyweight")
     return { sets: three({ weight: null, reps: Math.min(reps, 10), duration: null, distance: null }), basedOn: [] };
+
+  const unit = data.settings.unit;
+  const step = (unit === "kg" ? incrementKg : incrementLb)[target.equipment] || (unit === "kg" ? 2.5 : 5);
+  // Working weight for the target reps (inverse Epley) with a 10 % safety margin.
+  const working = (e1rm: number) => {
+    const kg = (e1rm / (1 + Math.min(reps, 12) / 30)) * 0.9;
+    return fromUnit(Math.max(step, Math.round(toUnit(kg, unit) / step) * step), unit);
+  };
+
+  // Moving off EGYM: the machine this one replaces is the best guide. How
+  // EGYM kilos compare with another machine is unknown, so assume the same
+  // strength as last time there.
+  const egymSource = Object.keys(egymReplacement).find((k) => egymReplacement[k] === exerciseKey);
+  const lastOnEgym = egymSource ? exerciseSessions(data, egymSource).at(-1) : undefined;
+  if (egymSource && lastOnEgym && lastOnEgym.bestE1rm > 0 && lastOnEgym.date >= addDays(today(), -120))
+    return { sets: three({ weight: working(lastOnEgym.bestE1rm), reps, duration: null, distance: null }), basedOn: [egymSource] };
 
   const baseline = baselineE1rm(target);
   if (baseline <= 0) return null;
@@ -204,13 +227,10 @@ export const estimateStart = (data: Data, exerciseKey: string): Estimate | null 
   }
   factor = Math.min(2.5, Math.max(0.3, factor));
 
-  const unit = data.settings.unit;
-  const step = (unit === "kg" ? incrementKg : incrementLb)[target.equipment] || (unit === "kg" ? 2.5 : 5);
-  // Working weight for the target reps (inverse Epley) with a 10 % safety margin.
-  const kg = ((baseline * factor) / (1 + Math.min(reps, 12) / 30)) * 0.9;
-  const weight = fromUnit(Math.max(step, Math.round(toUnit(kg, unit) / step) * step), unit);
+  // Estimates through other EGYM machines are rougher still: start 15 % lighter.
+  const fromEgym = target.equipment !== "egym" && sources[0] && getExercise(data, sources[0].key).equipment === "egym";
   return {
-    sets: three({ weight, reps, duration: null, distance: null }),
+    sets: three({ weight: working(baseline * factor * (fromEgym ? 0.85 : 1)), reps, duration: null, distance: null }),
     basedOn: sources.slice(0, 2).map((s) => s.key),
   };
 };

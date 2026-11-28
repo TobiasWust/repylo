@@ -32,6 +32,8 @@ repylo is a Progressive Web App for logging strength training – free weights, 
 - Asks about workouts closed right away with nothing ticked off, so they don't skew the stats unnoticed
 - Readiness check (sleep, energy) that lightens suggestions on a bad day
 - Plan assistant: split or circuit for 2–6 days a week, at the gym, on EGYM machines or at home
+- Moving off EGYM: every EGYM machine has a regular gym counterpart; swap them in a running workout or copy a template without EGYM, with starting weights from your EGYM strength
+- Linked progress: exercises that replace each other (same movement, e.g. EGYM and a gym's biceps machine) can be shown as one chart in percent
 - Technique tips for the most common exercises
 
 **Insights**

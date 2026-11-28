@@ -219,6 +219,18 @@ const tips: Record<string, Tips> = {
       "Lower slowly, almost straight at the bottom",
     ],
   },
+  triceps_machine: {
+    de: [
+      "Ellbogen auf Höhe der Drehachse, Oberarme fest am Polster",
+      "Ganz durchstrecken, oben kurz anspannen",
+      "Langsam zurück, Schultern bleiben unten",
+    ],
+    en: ["Elbows in line with the pivot, upper arms on the pad", "Straighten fully, squeeze briefly", "Return slowly, shoulders stay down"],
+  },
+  back_extension_machine: {
+    de: ["Polster am oberen Rücken, Füße fest", "Aus der Hüfte aufrichten, nicht ins Hohlkreuz", "Kontrolliert zurück, kein Schwung"],
+    en: ["Pad on your upper back, feet planted", "Extend from the hips, don't overarch", "Return under control, no swinging"],
+  },
   hammer_curl: {
     de: ["Daumen zeigen nach oben", "Ellbogen ruhig am Körper", "Abwechselnd oder gleichzeitig, aber kontrolliert"],
     en: ["Thumbs point up", "Elbows still at your sides", "Alternate or together, but controlled"],

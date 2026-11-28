@@ -7,7 +7,7 @@ import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
 import { ExercisePicker } from "../../ui/ExercisePicker";
 import { formatDate, formatTimes } from "../../ui/text";
-import { initialSets } from "../../ui/workoutOps";
+import { egymSwaps, initialSets } from "../../ui/workoutOps";
 import { DatePill } from "../../ui/DateField";
 import { useWakeLock } from "./useWakeLock";
 import { ExerciseBlock } from "./ExerciseBlock";
@@ -24,7 +24,7 @@ const firstOpen = (exercises: readonly WorkoutExercise[]): string | null =>
 
 export const WorkoutScreen = ({ id }: { id: string }) => {
   const { t, data, actions, back, lang } = useApp();
-  const { confirm } = useFeedback();
+  const { confirm, toast } = useFeedback();
   const [sheet, setSheet] = useState<"add" | "copy" | "template" | "summary" | "time" | null>(null);
   // Comment, template and delete live behind "More" – rarely needed mid-workout.
   const [more, setMore] = useState(false);
@@ -266,6 +266,33 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           <button className="chip" onClick={() => setNoteOpen(true)}>
             <Icon name="note" size={16} /> {t("Kommentar", "Comment")}
           </button>
+          {egymSwaps(workout.exercises.map((e) => e.exerciseKey)).length > 0 && (
+            <button
+              className="chip"
+              onClick={() => {
+                // Swap every EGYM exercise that hasn't been started for its gym
+                // equivalent, in place, with estimated weights. Done sets stay.
+                let swapped = 0;
+                for (const e of workout.exercises) {
+                  const [swap] = egymSwaps([e.exerciseKey]);
+                  if (!swap || e.sets.some((s) => s.done)) continue;
+                  actions.replaceExercise(workout, e.id, swap.to, initialSets(data, swap.to, workout.id));
+                  swapped++;
+                }
+                toast(
+                  swapped > 0
+                    ? t(`${swapped} EGYM-Übungen durch normale Geräte ersetzt`, `Replaced ${swapped} EGYM exercises with regular machines`)
+                    : t(
+                        "Nichts zu ersetzen – die EGYM-Übungen sind schon begonnen",
+                        "Nothing to replace – the EGYM exercises are already started",
+                      ),
+                );
+                setMore(false);
+              }}
+            >
+              <Icon name="sync" size={16} /> {t("EGYM ersetzen", "Replace EGYM")}
+            </button>
+          )}
           <button className="chip" disabled={workout.exercises.length === 0} onClick={() => setSheet("template")}>
             <Icon name="bookmark" size={16} /> {t("Als Vorlage", "Save template")}
           </button>

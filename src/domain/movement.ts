@@ -95,7 +95,7 @@ const classes: Record<Movement, readonly string[]> = {
   hammerCurl: ["hammer_curl"],
   forearm: ["reverse_curl", "wrist_curl", "dead_hang"],
   tricepsPress: ["close_grip_bench", "bench_dips"],
-  tricepsPushdown: ["triceps_pushdown", "triceps_kickback", "egym_triceps"],
+  tricepsPushdown: ["triceps_pushdown", "triceps_machine", "triceps_kickback", "egym_triceps"],
   tricepsOverhead: ["overhead_triceps", "db_overhead_extension"],
   lyingExtension: ["skull_crusher"],
   squat: [
@@ -122,7 +122,7 @@ const classes: Record<Movement, readonly string[]> = {
   adduction: ["hip_adduction", "egym_adductor", "copenhagen_plank"],
   calfRaise: ["calf_raise_standing", "leg_press_calf_raise", "calf_raise_bodyweight", "calf_raise_single_leg"],
   seatedCalfRaise: ["calf_raise_seated"],
-  backExtension: ["back_extension", "superman", "bird_dog", "egym_back_extension"],
+  backExtension: ["back_extension", "back_extension_machine", "superman", "bird_dog", "egym_back_extension"],
   crunch: ["crunch", "cable_crunch", "sit_up", "ab_machine", "egym_abdominal"],
   legRaise: ["hanging_leg_raise", "lying_leg_raise"],
   stability: ["plank", "ab_wheel", "dead_bug", "mountain_climber", "side_plank", "pallof_press"],

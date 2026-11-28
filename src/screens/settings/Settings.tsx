@@ -4,6 +4,7 @@ import { today } from "../../domain/dates";
 import { defaultRest, type Goal } from "../../domain/model";
 import { repRange } from "../../domain/progression";
 import { Icon, Segmented } from "../../ui/components";
+import { egymSwaps, withoutEgym } from "../../ui/workoutOps";
 import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
 import { InstallCard } from "../../ui/InstallCard";
@@ -185,6 +186,21 @@ export const Settings = () => {
             </div>
           ))}
         </div>
+        {data.templates
+          .filter((tpl) => egymSwaps(tpl.items.map((x) => x.exerciseKey)).length > 0)
+          .map((tpl) => (
+            <button
+              key={`gym-${tpl.id}`}
+              className="chip"
+              onClick={() => {
+                const name = `${tpl.name} ${t("(ohne EGYM)", "(no EGYM)")}`;
+                actions.saveTemplate(data, name, withoutEgym(tpl.items));
+                toast(t(`Vorlage „${name}“ angelegt`, `Template “${name}” created`));
+              }}
+            >
+              <Icon name="copy" size={16} /> {t(`„${tpl.name}“ ohne EGYM kopieren`, `Copy “${tpl.name}” without EGYM`)}
+            </button>
+          ))}
         <button className="button full" onClick={() => setPlan(true)}>
           <Sticker name="calendar" size={22} /> {t("Trainingsplan oder Zirkel erstellen lassen", "Create a training plan or circuit")}
         </button>

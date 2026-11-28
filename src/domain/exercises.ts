@@ -93,6 +93,7 @@ const defs: Def[] = [
   ["reverse_fly", "Reverse Butterfly (Maschine)", "Reverse Pec Deck", "machine", "weight", "pull", ["rearDelts"], ["upperBack"], ["face_pull"]],
   ["shrug", "Shrugs (Kurzhantel)", "Dumbbell Shrug", "dumbbell", "weight", "pull", ["upperBack"], ["forearms"], []],
   ["back_extension", "Rückenstrecker (Hyperextension)", "Back Extension", "bodyweight", "bodyweight", "core", ["lowerBack"], ["glutes", "hamstrings"], ["superman"]],
+  ["back_extension_machine", "Rückenstrecker-Maschine", "Back Extension Machine", "machine", "weight", "core", ["lowerBack"], ["glutes", "hamstrings"], ["back_extension", "egym_back_extension"]],
   // Shoulders
   ["overhead_press", "Schulterdrücken (Langhantel)", "Overhead Press", "barbell", "weight", "push", ["shoulders"], ["triceps"], ["db_shoulder_press", "machine_shoulder_press"]],
   ["db_shoulder_press", "Schulterdrücken (Kurzhantel)", "Dumbbell Shoulder Press", "dumbbell", "weight", "push", ["shoulders"], ["triceps"], ["overhead_press", "machine_shoulder_press"]],
@@ -107,6 +108,7 @@ const defs: Def[] = [
   ["preacher_curl", "Scott-Curls (Maschine)", "Preacher Curl", "machine", "weight", "pull", ["biceps"], [], ["barbell_curl", "cable_curl"]],
   ["biceps_machine", "Bizepsmaschine", "Biceps Curl Machine", "machine", "weight", "pull", ["biceps"], [], ["egym_biceps", "preacher_curl", "cable_curl"]],
   ["triceps_pushdown", "Trizepsdrücken am Kabel", "Triceps Pushdown", "cable", "weight", "push", ["triceps"], [], ["overhead_triceps", "skull_crusher"]],
+  ["triceps_machine", "Trizepsmaschine", "Triceps Machine", "machine", "weight", "push", ["triceps"], [], ["triceps_pushdown", "egym_triceps", "overhead_triceps"]],
   ["overhead_triceps", "Trizeps über Kopf (Kabel)", "Overhead Triceps Extension", "cable", "weight", "push", ["triceps"], [], ["triceps_pushdown", "skull_crusher"]],
   ["skull_crusher", "French Press (SZ-Stange)", "Skull Crusher", "barbell", "weight", "push", ["triceps"], [], ["overhead_triceps", "close_grip_bench"]],
   ["close_grip_bench", "Enges Bankdrücken", "Close-Grip Bench Press", "barbell", "weight", "push", ["triceps"], ["chest", "shoulders"], ["dips", "skull_crusher"]],
@@ -286,6 +288,33 @@ export const incrementLb: Record<Equipment, number> = {
   bodyweight: 5,
   cardio: 0,
   other: 5,
+};
+
+/**
+ * The regular gym exercise that replaces each EGYM machine: same movement,
+ * usually the same kind of machine. Used to move a workout or template off
+ * EGYM; progress stays linked through the shared movement.
+ */
+export const egymReplacement: Readonly<Record<string, string>> = {
+  egym_seated_row: "machine_row",
+  egym_abdominal: "ab_machine",
+  egym_chest_press: "machine_chest_press",
+  egym_triceps: "triceps_machine",
+  egym_lat_pulldown: "lat_pulldown",
+  egym_shoulder_press: "machine_shoulder_press",
+  egym_biceps: "biceps_machine",
+  egym_adductor: "hip_adduction",
+  egym_abductor: "hip_abduction",
+  egym_back_extension: "back_extension_machine",
+  egym_leg_curl: "leg_curl_seated",
+  egym_leg_extension: "leg_extension",
+  egym_leg_press: "leg_press",
+  egym_squat: "hack_squat",
+  egym_glute: "cable_kickback",
+  egym_hip_thrust: "hip_thrust",
+  egym_butterfly: "pec_deck",
+  egym_reverse_butterfly: "reverse_fly",
+  egym_rotation: "woodchopper",
 };
 
 /** Ready-made circuit matching a typical EGYM session (3 × 20 each). */
