@@ -9,6 +9,7 @@ import { ExercisePicker } from "../../ui/ExercisePicker";
 import { formatDate, formatTimes, styleName } from "../../ui/text";
 import { initialSets } from "../../ui/workoutOps";
 import { counterpart } from "../../domain/switch";
+import { optimizedOrder } from "../../domain/order";
 import { StyleSheet } from "../../ui/StyleSheet";
 import { DatePill } from "../../ui/DateField";
 import { useWakeLock } from "./useWakeLock";
@@ -85,6 +86,8 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
     );
 
   const times = workoutTimes(workout);
+  // Not-yet-started exercises in a better order (big lifts first), if it differs.
+  const betterOrder = optimizedOrder(data, workout.exercises);
   const done = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
   const total = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   const exclude = new Set(workout.exercises.map((e) => e.exerciseKey));
@@ -268,6 +271,24 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           <button className="chip" onClick={() => setNoteOpen(true)}>
             <Icon name="note" size={16} /> {t("Kommentar", "Comment")}
           </button>
+          {!finishedBefore && (
+            <button
+              className="chip"
+              disabled={!betterOrder}
+              onClick={() => {
+                if (!betterOrder) return;
+                const before = workout.exercises.map((e) => e.id);
+                actions.reorderExercises(betterOrder);
+                toast(t("Reihenfolge optimiert: große Übungen zuerst", "Order optimized: big lifts first"), {
+                  label: t("Rückgängig", "Undo"),
+                  run: () => actions.reorderExercises(before),
+                });
+                setMore(false);
+              }}
+            >
+              <Icon name="up" size={16} /> {t("Reihenfolge optimieren", "Optimize order")}
+            </button>
+          )}
           <button className="chip" disabled={workout.exercises.length === 0} onClick={() => setSheet("switch")}>
             <Icon name="sync" size={16} /> {t("Geräte umstellen", "Switch equipment")}
           </button>
