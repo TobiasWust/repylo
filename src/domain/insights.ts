@@ -27,6 +27,7 @@ import type { Muscle } from "./exercises";
 import { goalFor, getExercise, type Data, type Workout } from "./model";
 import { compoundMovements, lengthened, movementOf, variedMovements, type Movement } from "./movement";
 import { pickExercises } from "./pick";
+import { comparableE1rms } from "./sides";
 import { exerciseSessions, hasValue, majorMuscles, setsPerMuscle, weeklySetTarget, workoutTimes } from "./stats";
 import type { Suggestion } from "./suggestions";
 
@@ -285,7 +286,9 @@ export const jumpRule = (data: Data, now: string): Suggestion[] => {
     const previous = sessions[index - 1];
     if (!current || !previous || previous.bestE1rm <= 0 || daysBetween(previous.date, current.date) > 14) continue;
     if (data.settings.deloadWeek === weekStart(previous.date) || (breakBefore(data, previous.date) ?? 0) >= comebackDays) continue;
-    const percent = Math.round((current.bestE1rm / previous.bestE1rm - 1) * 100);
+    // One leg last time, both today is no jump: compare like with like.
+    const comparable = comparableE1rms(e.exerciseKey, sessions);
+    const percent = Math.round((comparable[index]! / comparable[index - 1]! - 1) * 100);
     if (percent >= 15) jumps.push({ key: e.exerciseKey, percent });
   }
   if (jumps.length < 3) return [];

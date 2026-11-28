@@ -13,6 +13,7 @@
  * It's a starting point, clearly labelled as an estimate in the UI.
  */
 import { relatedExercises } from "./linked";
+import { comparableE1rms } from "./sides";
 import { movementOf } from "./movement";
 import { addDays, today } from "./dates";
 import { egymReplacement, incrementKg, incrementLb, minorMuscles, type Exercise, type Muscle } from "./exercises";
@@ -192,15 +193,19 @@ export const estimateStart = (data: Data, exerciseKey: string, repsWanted?: numb
   // 15 % lighter, since the movement itself is new.
   const machineLike = (e: Exercise) => e.equipment === "egym" || e.equipment === "machine" || e.equipment === "cable";
   const same = relatedExercises(data, exerciseKey)
-    .map((key) => ({ key, last: exerciseSessions(data, key).at(-1) }))
-    .filter((x) => x.last && x.last.bestE1rm > 0 && x.last.date >= addDays(today(), -120))
+    .map((key) => {
+      const sessions = exerciseSessions(data, key);
+      // A one-sided last session counts as both sides (see sides.ts).
+      return { key, last: sessions.at(-1), e1rm: comparableE1rms(key, sessions).at(-1) ?? 0 };
+    })
+    .filter((x) => x.last && x.e1rm > 0 && x.last.date >= addDays(today(), -120))
     .sort((a, b) => b.last!.date.localeCompare(a.last!.date))[0];
   if (same) {
     const source = getExercise(data, same.key);
     const e1rm =
       machineLike(target) && machineLike(source)
-        ? same.last!.bestE1rm
-        : ((same.last!.bestE1rm * comparableBaseline(target)) / comparableBaseline(source)) * 0.85;
+        ? same.e1rm
+        : ((same.e1rm * comparableBaseline(target)) / comparableBaseline(source)) * 0.85;
     return { sets: three({ weight: working(e1rm), reps, duration: null, distance: null }), basedOn: [same.key] };
   }
 

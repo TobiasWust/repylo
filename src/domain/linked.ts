@@ -10,6 +10,7 @@
  */
 import { getExercise, type Data } from "./model";
 import { movementOf } from "./movement";
+import { comparableE1rms } from "./sides";
 import { exerciseSessions } from "./stats";
 
 /** Exercises with the same movement and main muscle (not including `key` itself). */
@@ -31,7 +32,12 @@ export interface LinkedPoint {
 
 export const linkedProgress = (data: Data, keys: readonly string[]): LinkedPoint[] => {
   const sessions = keys
-    .flatMap((key) => exerciseSessions(data, key).map((s) => ({ key, date: s.date, e1rm: s.bestE1rm })))
+    .flatMap((key) => {
+      // One-sided sessions count as both sides, so a single-leg day isn't a 50 % drop.
+      const sessions = exerciseSessions(data, key);
+      const e1rms = comparableE1rms(key, sessions);
+      return sessions.map((s, i) => ({ key, date: s.date, e1rm: e1rms[i]! }));
+    })
     .filter((s) => s.e1rm > 0)
     .sort((a, b) => a.date.localeCompare(b.date));
   let level = 100;
