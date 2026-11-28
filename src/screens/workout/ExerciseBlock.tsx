@@ -15,11 +15,11 @@ import { setFeedback } from "../../domain/coach";
 import { tipsFor } from "../../domain/tips";
 import { estimateStart } from "../../domain/estimate";
 import { TipsList } from "../../ui/Tips";
-import { fromUnit, toUnit } from "../../domain/units";
+import { formatNumber, fromUnit, toUnit } from "../../domain/units";
 import { Icon, NumberField, Segmented } from "../../ui/components";
 import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
-import { equipmentName, formatDate } from "../../ui/text";
+import { equipmentName, formatDate, muscleName } from "../../ui/text";
 import { Sticker } from "../../ui/stickers";
 import { describeSets, prMessage, progressionLabel } from "./format";
 import { DurationField, Stepper } from "./SetInputs";
@@ -29,11 +29,13 @@ import { useInitialIds } from "../../ui/motion";
 import { useSwipe } from "../../ui/swipe";
 import { ReplaceSheet } from "./ReplaceSheet";
 import { movementBenefit, varietyHint } from "../../domain/variety";
+import { enoughAlready } from "../../domain/sessionVolume";
 import { initialSets as startingSets } from "../../ui/workoutOps";
 
 export const ExerciseBlock = ({
   workout,
   entry,
+  order,
   handle,
   added = false,
   open: isOpen,
@@ -42,6 +44,8 @@ export const ExerciseBlock = ({
 }: {
   workout: WorkoutModel;
   entry: WorkoutExercise;
+  /** Exercise ids in the order trained (done first, then as shown), to know what came before. */
+  order: readonly string[];
   /** Drag handle for reordering, if this card can be moved. */
   handle?: ReactNode;
   /** Added after the workout was opened: slides in. */
@@ -76,13 +80,16 @@ export const ExerciseBlock = ({
   const initialSets = useInitialIds(entry.sets.map((x) => x.id));
   // Collapsed cards can be swiped away to drop an exercise from today's
   // workout; the toast offers to bring it back with its sets.
-  const swipe = useSwipe(() => {
+  const removeWithUndo = () => {
     actions.removeExercise(workout, entry.id);
     toast(t(`Entfernt: ${exerciseName(exercise)}`, `Removed: ${exerciseName(exercise)}`), {
       label: t("Rückgängig", "Undo"),
       run: () => actions.restoreExercise(entry),
     });
-  });
+  };
+  const swipe = useSwipe(removeWithUndo);
+  // "Do it anyway" for the enough-already note, for this visit.
+  const [keepAnyway, setKeepAnyway] = useState(false);
 
   const removeSet = (id: string) => {
     setLeaving((current) => new Set(current).add(id));
@@ -129,6 +136,8 @@ export const ExerciseBlock = ({
   };
 
   const doneSets = entry.sets.filter((s) => s.done).length;
+  // Its main muscle already got plenty from the exercises above: it may skip today.
+  const load = doneSets === 0 && !keepAnyway ? enoughAlready(data, workout, entry.id, order) : null;
   // Weeks of only this movement for the muscle: suggest another, before any set is done.
   const variety =
     doneSets === 0 && (data.dismissedUntil.get(`vary:${entry.exerciseKey}`) ?? 0) < mountedAt
@@ -285,7 +294,30 @@ export const ExerciseBlock = ({
         </div>
       )}
 
-      {variety && (
+      {load && (
+        <div className="progress-hint variety-hint">
+          <span>
+            {t(
+              `${muscleName(load.muscle, lang)} hat heute schon ${formatNumber(load.sets, lang, 0)} Sätze`,
+              `${muscleName(load.muscle, lang)} already had ${formatNumber(load.sets, lang, 0)} sets today`,
+            )}
+            {load.from.length > 0 && ` (${load.from.map((k) => exerciseName(getExercise(data, k))).join(", ")})`}.{" "}
+            {t(
+              "Mehr bringt heute kaum noch etwas – du kannst die Übung weglassen oder an einem anderen Tag machen.",
+              "More adds little today – you can skip it or do it on another day.",
+            )}
+          </span>
+          <div className="chips">
+            <button className="chip" onClick={removeWithUndo}>
+              <Icon name="close" size={16} /> {t("Heute weglassen", "Skip today")}
+            </button>
+            <button className="chip" onClick={() => setKeepAnyway(true)}>
+              {t("Trotzdem machen", "Do it anyway")}
+            </button>
+          </div>
+        </div>
+      )}
+      {!load && variety && (
         <div className="progress-hint variety-hint">
           <span>
             {t(

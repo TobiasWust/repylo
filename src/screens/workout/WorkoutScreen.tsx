@@ -92,11 +92,14 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
   const total = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   const exclude = new Set(workout.exercises.map((e) => e.exerciseKey));
   const completed = workout.exercises.filter(finished);
+  // The order you train in: finished exercises came first, then the list as shown.
+  const shownOrder = [...completed.map((e) => e.id), ...sortable.order];
   const block = (e: WorkoutExercise, handle?: ReactNode) => (
     <ExerciseBlock
       key={e.id}
       workout={workout}
       entry={e}
+      order={shownOrder}
       handle={handle}
       added={initialExercises !== null && !initialExercises.has(e.id)}
       open={e.id === openId}
