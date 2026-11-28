@@ -3,6 +3,7 @@ import { muscles, type Equipment, type Exercise, type Metric, type Muscle, type 
 import { hasValue } from "../domain/stats";
 import { Icon, Sheet } from "./components";
 import { useApp } from "./context";
+import { matchExercise } from "../domain/synonyms";
 import { equipmentName, metricName, muscleName, patternName } from "./text";
 import { Sticker } from "./stickers";
 
@@ -136,9 +137,8 @@ export const ExercisePicker = ({
   }, [data]);
 
   const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
     const matches = (e: Exercise) => {
-      if (q && !e.name.de.toLowerCase().includes(q) && !e.name.en.toLowerCase().includes(q)) return false;
+      if (!matchExercise(e, query)) return false;
       if (equipment === "recent" && !usage.has(e.key)) return false;
       if (equipment !== "all" && equipment !== "recent" && e.equipment !== equipment) return false;
       return muscle === "all" || e.primary.includes(muscle) || e.secondary.includes(muscle);
@@ -147,6 +147,11 @@ export const ExercisePicker = ({
       .filter(matches)
       .sort((a, b) => (usage.get(b.key) ?? 0) - (usage.get(a.key) ?? 0) || exerciseName(a).localeCompare(exerciseName(b), lang));
   }, [data, query, equipment, muscle, usage, exerciseName, lang]);
+  // Found only through another name ("Latziehen" → Latzug): show that name.
+  const viaSynonym = (e: Exercise) => {
+    const hit = matchExercise(e, query);
+    return typeof hit === "string" ? hit : null;
+  };
 
   if (creating)
     return (
@@ -199,6 +204,7 @@ export const ExercisePicker = ({
             <span className="list-main">
               <strong>{exerciseName(e)}</strong>
               <small>
+                {viaSynonym(e) && `${t("auch", "aka")} „${viaSynonym(e)}“ · `}
                 {equipmentName(e.equipment, lang)}
                 {e.primary.length > 0 && ` · ${e.primary.map((m) => muscleName(m, lang)).join(", ")}`}
               </small>

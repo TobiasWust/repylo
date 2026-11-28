@@ -3,6 +3,7 @@ import { getExercise, goalFor, type Goal } from "../domain/model";
 import { repRange, suggestProgression } from "../domain/progression";
 import { bodyWeightAt, exerciseSessions, records } from "../domain/stats";
 import { linkedProgress, relatedExercises } from "../domain/linked";
+import { notTheSame, synonyms } from "../domain/synonyms";
 import { formatDuration, formatNumber, toUnit } from "../domain/units";
 import { Icon, LineChart, Segmented } from "../ui/components";
 import { useApp } from "../ui/context";
@@ -107,8 +108,14 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
             {equipmentName(exercise.equipment, lang)}
             {exercise.primary.length > 0 && ` · ${exercise.primary.map((m) => muscleName(m, lang)).join(", ")}`}
           </small>
+          {synonyms[exerciseKey] && (
+            <small>
+              {t("Auch genannt", "Also called")}: {synonyms[exerciseKey].join(", ")}
+            </small>
+          )}
         </div>
       </header>
+      {notTheSame[exerciseKey] && <p className="hint">{notTheSame[exerciseKey][lang === "de" ? "de" : "en"]}</p>}
 
       {sessions.length === 0 ? (
         <div className="card muted-card">{t("Noch keine Daten für diese Übung.", "No data for this exercise yet.")}</div>
