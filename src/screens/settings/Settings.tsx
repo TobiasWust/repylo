@@ -4,14 +4,15 @@ import { today } from "../../domain/dates";
 import { defaultRest, type Goal } from "../../domain/model";
 import { repRange } from "../../domain/progression";
 import { Icon, Segmented } from "../../ui/components";
-import { egymSwaps, withoutEgym } from "../../ui/workoutOps";
+import { switchTemplate } from "../../domain/switch";
+import { StyleSheet } from "../../ui/StyleSheet";
 import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
 import { InstallCard } from "../../ui/InstallCard";
 import { LegalFooter } from "../../ui/Legal";
 import { applyLook, applyTheme, getLook, getTheme } from "../../ui/look";
 import { PlanSheet } from "../../ui/PlanSheet";
-import { goalInfo, goalName, goalShort, plural } from "../../ui/text";
+import { goalInfo, goalName, goalShort, plural, styleName } from "../../ui/text";
 import { Sticker } from "../../ui/stickers";
 import { ConnectSheet, ShowCodeSheet } from "./DeviceSheets";
 import { SyncStatus } from "./SyncStatus";
@@ -21,6 +22,9 @@ export const Settings = () => {
   const { toast, confirm, prompt } = useFeedback();
   const [sheet, setSheet] = useState<"share" | "connect" | null>(null);
   const [plan, setPlan] = useState(false);
+  // Template being switched to other equipment (a copy is made).
+  const [switching, setSwitching] = useState<string | null>(null);
+  const switchingTemplate = data.templates.find((x) => x.id === switching);
   const [look, setLook] = useState(getLook);
   const [theme, setTheme] = useState(getTheme);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -186,21 +190,15 @@ export const Settings = () => {
             </div>
           ))}
         </div>
-        {data.templates
-          .filter((tpl) => egymSwaps(tpl.items.map((x) => x.exerciseKey)).length > 0)
-          .map((tpl) => (
-            <button
-              key={`gym-${tpl.id}`}
-              className="chip"
-              onClick={() => {
-                const name = `${tpl.name} ${t("(ohne EGYM)", "(no EGYM)")}`;
-                actions.saveTemplate(data, name, withoutEgym(tpl.items));
-                toast(t(`Vorlage „${name}“ angelegt`, `Template “${name}” created`));
-              }}
-            >
-              <Icon name="copy" size={16} /> {t(`„${tpl.name}“ ohne EGYM kopieren`, `Copy “${tpl.name}” without EGYM`)}
-            </button>
-          ))}
+        {data.templates.length > 0 && (
+          <div className="chips">
+            {data.templates.map((tpl) => (
+              <button key={`switch-${tpl.id}`} className="chip" onClick={() => setSwitching(tpl.id)}>
+                <Icon name="sync" size={16} /> {t(`„${tpl.name}“ umstellen`, `Switch “${tpl.name}”`)}
+              </button>
+            ))}
+          </div>
+        )}
         <button className="button full" onClick={() => setPlan(true)}>
           <Sticker name="calendar" size={22} /> {t("Trainingsplan oder Zirkel erstellen lassen", "Create a training plan or circuit")}
         </button>
@@ -336,6 +334,23 @@ export const Settings = () => {
 
       <LegalFooter />
 
+      {switchingTemplate && (
+        <StyleSheet
+          title={t(`„${switchingTemplate.name}“ umstellen`, `Switch “${switchingTemplate.name}”`)}
+          keys={switchingTemplate.items.map((x) => x.exerciseKey)}
+          hint={t(
+            "Legt eine Kopie der Vorlage mit der gleichen Bewegung an anderen Geräten an. Die Startgewichte werden geschätzt, der Fortschritt bleibt verknüpft.",
+            "Makes a copy of the template with the same movements on other equipment. Starting weights are estimated, progress stays linked.",
+          )}
+          onClose={() => setSwitching(null)}
+          onPick={(style) => {
+            const name = `${switchingTemplate.name.replace(/ \([^)]*\)$/, "")} (${styleName(style, t)})`;
+            actions.saveTemplate(data, name, switchTemplate(data, switchingTemplate.items, style));
+            toast(t(`Vorlage „${name}“ angelegt`, `Template “${name}” created`));
+            setSwitching(null);
+          }}
+        />
+      )}
       {plan && <PlanSheet onClose={() => setPlan(false)} />}
       {sheet === "share" && <ShowCodeSheet onClose={() => setSheet(null)} />}
       {sheet === "connect" && <ConnectSheet onClose={() => setSheet(null)} />}

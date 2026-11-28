@@ -1,6 +1,7 @@
 import { daysBetween, parseDay, today } from "../domain/dates";
 import type { Equipment, Metric, Muscle, Pattern } from "../domain/exercises";
 import type { Goal, Language } from "../domain/model";
+import type { Style } from "../domain/switch";
 
 const muscleNames: Record<Muscle, [de: string, en: string]> = {
   chest: ["Brust", "Chest"],
@@ -121,3 +122,7 @@ export const formatMonth = (day: string, lang: Language) => parseDay(day).toLoca
 
 /** "2026-10" → "Oktober" / "October". */
 export const monthName = (month: string, lang: Language) => parseDay(`${month}-15`).toLocaleDateString(lang, { month: "long" });
+
+/** Name of a kind of equipment (see domain/switch). */
+export const styleName = (style: Style, t: (de: string, en: string) => string): string =>
+  style === "egym" ? "EGYM" : style === "machines" ? t("Maschinen", "Machines") : t("Freie Gewichte", "Free weights");

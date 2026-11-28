@@ -12,6 +12,7 @@
  *
  * It's a starting point, clearly labelled as an estimate in the UI.
  */
+import { relatedExercises } from "./linked";
 import { movementOf } from "./movement";
 import { addDays, today } from "./dates";
 import { egymReplacement, incrementKg, incrementLb, minorMuscles, type Exercise, type Muscle } from "./exercises";
@@ -136,6 +137,12 @@ const ruleBaseline = (e: Exercise): number => {
 
 const baselineE1rm = (e: Exercise): number => baselineKg[e.key] ?? ruleBaseline(e);
 
+/** Baseline for comparing across equipment: an EGYM machine counts like the gym machine it matches. */
+const comparableBaseline = (e: Exercise): number => {
+  const twin = egymReplacement[e.key];
+  return twin && baselineKg[twin] ? baselineKg[twin] : baselineE1rm(e);
+};
+
 /** How alike two exercises are, as a weight for averaging strength factors. */
 const similarity = (a: Exercise, b: Exercise): number => {
   // The trained muscle matters most; equipment and movement only refine it.
@@ -178,13 +185,24 @@ export const estimateStart = (data: Data, exerciseKey: string, repsWanted?: numb
     return fromUnit(Math.max(step, Math.round(toUnit(kg, unit) / step) * step), unit);
   };
 
-  // Moving off EGYM: the machine this one replaces is the best guide. How
-  // EGYM kilos compare with another machine is unknown, so assume the same
-  // strength as last time there.
-  const egymSource = Object.keys(egymReplacement).find((k) => egymReplacement[k] === exerciseKey);
-  const lastOnEgym = egymSource ? exerciseSessions(data, egymSource).at(-1) : undefined;
-  if (egymSource && lastOnEgym && lastOnEgym.bestE1rm > 0 && lastOnEgym.date >= addDays(today(), -120))
-    return { sets: three({ weight: working(lastOnEgym.bestE1rm), reps, duration: null, distance: null }), basedOn: [egymSource] };
+  // Switching equipment (EGYM ↔ machines ↔ free weights): the same movement
+  // done recently is the best guide. Between machines, how kilos compare is
+  // unknown, so assume the same strength. To or from free weights, convert
+  // through the average lifter's ratio (dumbbells are per hand) and start
+  // 15 % lighter, since the movement itself is new.
+  const machineLike = (e: Exercise) => e.equipment === "egym" || e.equipment === "machine" || e.equipment === "cable";
+  const same = relatedExercises(data, exerciseKey)
+    .map((key) => ({ key, last: exerciseSessions(data, key).at(-1) }))
+    .filter((x) => x.last && x.last.bestE1rm > 0 && x.last.date >= addDays(today(), -120))
+    .sort((a, b) => b.last!.date.localeCompare(a.last!.date))[0];
+  if (same) {
+    const source = getExercise(data, same.key);
+    const e1rm =
+      machineLike(target) && machineLike(source)
+        ? same.last!.bestE1rm
+        : ((same.last!.bestE1rm * comparableBaseline(target)) / comparableBaseline(source)) * 0.85;
+    return { sets: three({ weight: working(e1rm), reps, duration: null, distance: null }), basedOn: [same.key] };
+  }
 
   const baseline = baselineE1rm(target);
   if (baseline <= 0) return null;

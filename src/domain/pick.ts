@@ -4,7 +4,7 @@ import type { Data } from "./model";
 import { hasValue } from "./stats";
 
 /** How often each exercise was done (sessions), as a preference signal. */
-const usageCounts = (data: Data): Map<string, number> => {
+export const usageCounts = (data: Data): Map<string, number> => {
   const counts = new Map<string, number>();
   for (const w of data.workouts)
     for (const e of w.exercises) if (e.sets.some(hasValue)) counts.set(e.exerciseKey, (counts.get(e.exerciseKey) ?? 0) + 1);

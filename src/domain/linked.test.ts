@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { builtinExercises, egymReplacement } from "./exercises";
 import { linkedProgress, relatedExercises } from "./linked";
-import { withoutEgym } from "../ui/workoutOps";
 import { e1rm } from "./stats";
 import { estimateStart } from "./estimate";
 import { build } from "../test/fixtures";
@@ -41,16 +40,6 @@ describe("moving off EGYM", () => {
       expect(data.exercises.get(to!)?.equipment, e.key).not.toBe("egym");
       expect(relatedExercises(data, e.key), e.key).toContain(to);
     }
-  });
-
-  it("copies a template without EGYM, keeping sets and reps", () => {
-    const items = withoutEgym([
-      { exerciseKey: "egym_biceps", sets: [{ weight: 18, reps: 9, duration: null, distance: null }] },
-      { exerciseKey: "lateral_raise", sets: [{ weight: 8, reps: 10, duration: null, distance: null }] },
-    ]);
-    expect(items.map((i) => i.exerciseKey)).toEqual(["biceps_machine", "lateral_raise"]);
-    expect(items[0]!.sets[0]).toMatchObject({ weight: null, reps: 9 });
-    expect(items[1]!.sets[0]!.weight).toBe(8);
   });
 
   it("starts the gym machine at the same strength as its EGYM machine, a bit lighter", () => {

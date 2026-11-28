@@ -6,8 +6,10 @@ import { Icon } from "../../ui/components";
 import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
 import { ExercisePicker } from "../../ui/ExercisePicker";
-import { formatDate, formatTimes } from "../../ui/text";
-import { egymSwaps, initialSets } from "../../ui/workoutOps";
+import { formatDate, formatTimes, styleName } from "../../ui/text";
+import { initialSets } from "../../ui/workoutOps";
+import { counterpart } from "../../domain/switch";
+import { StyleSheet } from "../../ui/StyleSheet";
 import { DatePill } from "../../ui/DateField";
 import { useWakeLock } from "./useWakeLock";
 import { ExerciseBlock } from "./ExerciseBlock";
@@ -25,7 +27,7 @@ const firstOpen = (exercises: readonly WorkoutExercise[]): string | null =>
 export const WorkoutScreen = ({ id }: { id: string }) => {
   const { t, data, actions, back, lang } = useApp();
   const { confirm, toast } = useFeedback();
-  const [sheet, setSheet] = useState<"add" | "copy" | "template" | "summary" | "time" | null>(null);
+  const [sheet, setSheet] = useState<"add" | "copy" | "template" | "summary" | "time" | "switch" | null>(null);
   // Comment, template and delete live behind "More" – rarely needed mid-workout.
   const [more, setMore] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -266,33 +268,9 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           <button className="chip" onClick={() => setNoteOpen(true)}>
             <Icon name="note" size={16} /> {t("Kommentar", "Comment")}
           </button>
-          {egymSwaps(workout.exercises.map((e) => e.exerciseKey)).length > 0 && (
-            <button
-              className="chip"
-              onClick={() => {
-                // Swap every EGYM exercise that hasn't been started for its gym
-                // equivalent, in place, with estimated weights. Done sets stay.
-                let swapped = 0;
-                for (const e of workout.exercises) {
-                  const [swap] = egymSwaps([e.exerciseKey]);
-                  if (!swap || e.sets.some((s) => s.done)) continue;
-                  actions.replaceExercise(workout, e.id, swap.to, initialSets(data, swap.to, workout.id));
-                  swapped++;
-                }
-                toast(
-                  swapped > 0
-                    ? t(`${swapped} EGYM-Übungen durch normale Geräte ersetzt`, `Replaced ${swapped} EGYM exercises with regular machines`)
-                    : t(
-                        "Nichts zu ersetzen – die EGYM-Übungen sind schon begonnen",
-                        "Nothing to replace – the EGYM exercises are already started",
-                      ),
-                );
-                setMore(false);
-              }}
-            >
-              <Icon name="sync" size={16} /> {t("EGYM ersetzen", "Replace EGYM")}
-            </button>
-          )}
+          <button className="chip" disabled={workout.exercises.length === 0} onClick={() => setSheet("switch")}>
+            <Icon name="sync" size={16} /> {t("Geräte umstellen", "Switch equipment")}
+          </button>
           <button className="chip" disabled={workout.exercises.length === 0} onClick={() => setSheet("template")}>
             <Icon name="bookmark" size={16} /> {t("Als Vorlage", "Save template")}
           </button>
@@ -335,6 +313,30 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
         />
       )}
       {sheet === "time" && <TimeSheet workout={workout} onClose={() => setSheet(null)} />}
+      {sheet === "switch" && (
+        <StyleSheet
+          title={t("Geräte umstellen", "Switch equipment")}
+          keys={workout.exercises.filter((e) => !e.sets.some((s) => s.done)).map((e) => e.exerciseKey)}
+          hint={t(
+            "Tauscht die noch nicht begonnenen Übungen gegen die gleiche Bewegung an anderen Geräten. Der Fortschritt bleibt verknüpft.",
+            "Swaps exercises you haven't started for the same movement on other equipment. Progress stays linked.",
+          )}
+          onClose={() => setSheet(null)}
+          onPick={(style) => {
+            // In place, with estimated weights; exercises with done sets stay.
+            let swapped = 0;
+            for (const e of workout.exercises) {
+              const to = counterpart(data, e.exerciseKey, style);
+              if (!to || e.sets.some((s) => s.done)) continue;
+              actions.replaceExercise(workout, e.id, to, initialSets(data, to, workout.id));
+              swapped++;
+            }
+            toast(t(`${swapped} Übungen auf ${styleName(style, t)} umgestellt`, `Switched ${swapped} exercises to ${styleName(style, t)}`));
+            setSheet(null);
+            setMore(false);
+          }}
+        />
+      )}
       {sheet === "copy" && <CopySheet workout={workout} onClose={() => setSheet(null)} />}
       {sheet === "template" && <SaveTemplateSheet workout={workout} onClose={() => setSheet(null)} />}
       {sheet === "summary" && (
