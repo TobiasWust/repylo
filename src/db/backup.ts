@@ -72,14 +72,22 @@ export const importBackup = (backup: Backup, actions: Actions, data: Data): void
     const id = actions.startWorkout(w.date, w.templateId ? (templateIds.get(w.templateId) ?? null) : null);
     actions.updateWorkout(id, {
       note: w.note,
-      finished: w.finishedAt != null,
+      // Keep when it was trained; very old backups have no start time.
+      ...(w.startedAt > 0 ? { startedAt: w.startedAt, finishedAt: w.finishedAt } : { finished: w.finishedAt != null }),
       // Older backups have no readiness fields.
       ...(w.sleep != null && { sleep: w.sleep }),
       ...(w.energy != null && { energy: w.energy }),
     });
-    actions.addItems(
-      { ...w, id, exercises: [] },
-      w.exercises.map((e) => ({ exerciseKey: key(e.exerciseKey), sets: e.sets })),
+    actions.importExercises(
+      id,
+      [...w.exercises]
+        .sort((a, b) => a.position - b.position)
+        .map((e) => ({
+          exerciseKey: key(e.exerciseKey),
+          note: e.note,
+          effort: e.effort,
+          sets: [...e.sets].sort((a, b) => a.position - b.position),
+        })),
     );
   }
   for (const b of backup.bodyWeights) actions.setBodyWeight(b.date, b.weight);

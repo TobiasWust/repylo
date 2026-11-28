@@ -40,7 +40,10 @@ export const History = () => {
       {[...months].map(([month, workouts]) => (
         <section key={month}>
           <h2 className="section-title">
-            {formatMonth(`${month}-01`, lang)} <small>· {workouts.length}</small>
+            {formatMonth(`${month}-01`, lang)}{" "}
+            <small>
+              · {workouts.length} {plural(workouts.length, t("Training", "workout"), t("Trainings", "workouts"))}
+            </small>
           </h2>
           <div className="stack">
             {workouts.map((w) => {
@@ -67,7 +70,7 @@ export const History = () => {
                       {times && `${formatTimes(times, lang)} · `}
                       {w.exercises.length} {plural(w.exercises.length, t("Übung", "exercise"), t("Übungen", "exercises"))} · {sets.length}{" "}
                       {plural(sets.length, t("Satz", "set"), t("Sätze", "sets"))}
-                      {volume > 0 && ` · ${formatNumber(toUnit(volume, unit), lang, 0)} ${unit}`}
+                      {volume > 0 && ` · ${formatNumber(toUnit(volume, unit), lang, 0)} ${unit} ${t("bewegt", "lifted")}`}
                     </small>
                     {w.note && (
                       <small className="note-line">

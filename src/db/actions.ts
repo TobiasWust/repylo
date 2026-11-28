@@ -50,7 +50,8 @@ export const createActions = (evolu: AppEvolu) => {
         reps: optInt(s.reps),
         duration: optInt(s.duration),
         distance: optNum(s.distance),
-        done: sqliteFalse,
+        // Only a backup import brings sets that are already done.
+        done: "done" in s && s.done ? sqliteTrue : sqliteFalse,
       }),
     );
   };
@@ -117,6 +118,26 @@ export const createActions = (evolu: AppEvolu) => {
       const start = nextPosition(workout);
       items.forEach((item, i) => insertExercise(workout.id, item.exerciseKey, start + i, item.sets));
     },
+
+    /** Backup import: exercises as they were, with done sets, how they felt and notes. */
+    importExercises: (
+      workoutId: string,
+      exercises: readonly {
+        exerciseKey: string;
+        note: string | null;
+        effort: number | null;
+        sets: readonly (TemplateSet & { done: boolean })[];
+      }[],
+    ) =>
+      exercises.forEach((e, i) => {
+        const id = insertExercise(workoutId, e.exerciseKey, i, e.sets);
+        if (e.note || e.effort)
+          evolu.update("workoutExercise", {
+            id: WorkoutExerciseId.orThrow(id),
+            ...(e.note && { note: note(e.note) }),
+            ...(e.effort && { effort: int(e.effort) }),
+          });
+      }),
 
     updateExerciseNote: (id: string, text: string) =>
       evolu.update("workoutExercise", { id: WorkoutExerciseId.orThrow(id), note: note(text) }),
