@@ -8,6 +8,7 @@
  * shoulders, big before small – so after any manual reordering, "optimize"
  * gives the same result again. Only exercises without a done set move.
  */
+import type { Muscle } from "./exercises";
 import { getExercise, type Data, type WorkoutExercise } from "./model";
 import { compoundMovements, movementOf, type Movement } from "./movement";
 
@@ -59,6 +60,25 @@ const rankOf = (key: string): number => {
   return i < 0 ? movementRank.length : i;
 };
 
+/** Body regions: two exercises for the same region feel like "the same again". */
+const regionOf: Record<Muscle, string> = {
+  quads: "legs",
+  hamstrings: "legs",
+  glutes: "legs",
+  adductors: "legs",
+  calves: "legs",
+  chest: "chest",
+  lats: "back",
+  upperBack: "back",
+  shoulders: "shoulders",
+  rearDelts: "shoulders",
+  biceps: "arms",
+  triceps: "arms",
+  forearms: "arms",
+  abs: "core",
+  lowerBack: "core",
+};
+
 export const orderTier = (data: Data, key: string): number => {
   const exercise = getExercise(data, key);
   if (exercise.pattern === "cardio") return 4;
@@ -75,20 +95,26 @@ export const optimizedOrder = (data: Data, exercises: readonly WorkoutExercise[]
   const movable = (e: WorkoutExercise) => !e.sets.some((s) => s.done);
   const ranked = exercises
     .filter(movable)
-    .map((e, i) => ({ e, i, tier: orderTier(data, e.exerciseKey), muscle: getExercise(data, e.exerciseKey).primary[0] ?? null }))
+    .map((e, i) => {
+      const muscle = getExercise(data, e.exerciseKey).primary[0] ?? null;
+      return { e, i, tier: orderTier(data, e.exerciseKey), muscle, region: muscle ? regionOf[muscle] : null };
+    })
     .sort((a, b) => a.tier - b.tier || rankOf(a.e.exerciseKey) - rankOf(b.e.exerciseKey) || a.i - b.i);
-  // Don't hit the same muscle twice in a row: within a tier, the next one is
-  // the most important exercise for a *different* main muscle, so each muscle
-  // rests while another works (Simão et al. 2012). Big lifts still go first;
-  // when only one muscle is left, it simply follows.
+  // Don't hit the same body region twice in a row: within a tier, the next
+  // one is the most important exercise for another region (legs, chest, back,
+  // shoulders, arms, core), else at least for another muscle, so each rests
+  // while another works (Simão et al. 2012). Big lifts still go first; when
+  // only one region is left, it simply follows.
   const sorted: WorkoutExercise[] = [];
-  let last: string | null = null;
+  let last: { muscle: string | null; region: string | null } = { muscle: null, region: null };
   while (ranked.length > 0) {
     const tier = ranked[0]!.tier;
-    const index = ranked.findIndex((x) => x.tier === tier && (x.muscle === null || x.muscle !== last));
-    const [next] = ranked.splice(index >= 0 ? index : 0, 1);
+    const inTier = (x: (typeof ranked)[number]) => x.tier === tier;
+    let index = ranked.findIndex((x) => inTier(x) && (x.region === null || x.region !== last.region));
+    if (index < 0) index = ranked.findIndex((x) => inTier(x) && (x.muscle === null || x.muscle !== last.muscle));
+    const [next] = ranked.splice(Math.max(0, index), 1);
     sorted.push(next!.e);
-    last = next!.muscle;
+    last = next!;
   }
   // Moved exercises fill the slots of moved exercises; started ones keep theirs.
   const ids = exercises.map((e) => (movable(e) ? sorted.shift()!.id : e.id));

@@ -55,7 +55,7 @@ describe("optimized order after manual changes", () => {
   });
 });
 
-describe("optimized order alternates muscles", () => {
+describe("optimized order alternates body regions", () => {
   it("doesn't put two exercises for the same muscle back to back", () => {
     const data = build([
       {
@@ -65,6 +65,17 @@ describe("optimized order alternates muscles", () => {
     ]);
     const fresh = data.workouts[0]!.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: false })) }));
     expect(keysOf(data, optimizedOrder(data, fresh)!)).toEqual(["bench_press", "lat_pulldown", "incline_bench_press", "cable_row"]);
+  });
+
+  it("alternates regions, not just muscles: legs, chest, legs, back", () => {
+    const data = build([
+      {
+        daysAgo: 0,
+        exercises: { leg_press: [[120, 10]], hip_thrust: [[80, 10]], machine_chest_press: [[50, 10]], lat_pulldown: [[50, 10]] },
+      },
+    ]);
+    const fresh = data.workouts[0]!.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: false })) }));
+    expect(keysOf(data, optimizedOrder(data, fresh)!)).toEqual(["leg_press", "machine_chest_press", "hip_thrust", "lat_pulldown"]);
   });
 
   it("keeps same-muscle exercises together when nothing else is left", () => {
