@@ -4,14 +4,60 @@
  * Exercises done first get the most out of a session (Simão et al. 2012;
  * Nunes et al. 2021), and the big lifts suffer most from fatigue.
  *
- * Only exercises without a done set move; within a tier the user's own order
- * stays, so a deliberate choice (e.g. squats before bench) is kept.
+ * Within a tier the order is fixed too – legs before chest, back and
+ * shoulders, big before small – so after any manual reordering, "optimize"
+ * gives the same result again. Only exercises without a done set move.
  */
 import { getExercise, type Data, type WorkoutExercise } from "./model";
 import { compoundMovements, movementOf, type Movement } from "./movement";
 
 const bigIsolation: ReadonlySet<Movement> = new Set(["fly", "pullover", "kneeExtension", "kneeFlexion", "kickback"]);
 const core: ReadonlySet<Movement> = new Set(["crunch", "legRaise", "stability", "rotation", "backExtension", "carry"]);
+
+/** Order within the tiers: biggest muscles first. Same movement keeps the user's order. */
+const movementRank: readonly Movement[] = [
+  // multi-joint
+  "squat",
+  "hinge",
+  "lunge",
+  "hipThrust",
+  "flatPress",
+  "inclinePress",
+  "dip",
+  "verticalPull",
+  "row",
+  "verticalPress",
+  "tricepsPress",
+  // isolation, big muscles
+  "kneeExtension",
+  "kneeFlexion",
+  "kickback",
+  "fly",
+  "pullover",
+  // small muscles
+  "lateralRaise",
+  "rearDelt",
+  "frontRaise",
+  "uprightRow",
+  "shrug",
+  "curl",
+  "inclineCurl",
+  "preacherCurl",
+  "hammerCurl",
+  "tricepsOverhead",
+  "lyingExtension",
+  "tricepsPushdown",
+  "abduction",
+  "adduction",
+  "calfRaise",
+  "seatedCalfRaise",
+  "forearm",
+];
+const rankOf = (key: string): number => {
+  const m = movementOf(key);
+  const i = m ? movementRank.indexOf(m) : -1;
+  return i < 0 ? movementRank.length : i;
+};
 
 export const orderTier = (data: Data, key: string): number => {
   const exercise = getExercise(data, key);
@@ -30,7 +76,7 @@ export const optimizedOrder = (data: Data, exercises: readonly WorkoutExercise[]
   const sorted = exercises
     .filter(movable)
     .map((e, i) => ({ e, i, tier: orderTier(data, e.exerciseKey) }))
-    .sort((a, b) => a.tier - b.tier || a.i - b.i)
+    .sort((a, b) => a.tier - b.tier || rankOf(a.e.exerciseKey) - rankOf(b.e.exerciseKey) || a.i - b.i)
     .map((x) => x.e);
   // Moved exercises fill the slots of moved exercises; started ones keep theirs.
   const ids = exercises.map((e) => (movable(e) ? sorted.shift()!.id : e.id));

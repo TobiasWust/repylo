@@ -53,8 +53,10 @@ export const useSortable = (ids: readonly string[], onReorder: (ids: string[]) =
     let to = from;
     tops.forEach((top, i) => {
       const middle = top + heights[i]! / 2;
-      if (i < from && center < middle) to = Math.min(to, i);
-      if (i > from && center > middle) to = Math.max(to, i);
+      // "<=": at the list's edge the clamp stops exactly on the outer card's
+      // middle, and the first or last slot must still be reachable.
+      if (i < from && center <= middle) to = Math.min(to, i);
+      if (i > from && center >= middle) to = Math.max(to, i);
     });
     dragRef.current = { ...d, dy, to, pointerY };
     setDrag(dragRef.current);

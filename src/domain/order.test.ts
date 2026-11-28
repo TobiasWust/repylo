@@ -27,7 +27,6 @@ describe("optimized order", () => {
       exercises: data.workouts[0]!.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: false })) })),
     };
     const ids = optimizedOrder(data, workout.exercises)!;
-    // Squat stays before bench: the user's own order within a tier.
     expect(keysOf(data, ids)).toEqual(["squat", "bench_press", "leg_extension", "db_curl", "ab_machine", "treadmill"]);
   });
 
@@ -38,5 +37,20 @@ describe("optimized order", () => {
       e.exerciseKey === "db_curl" ? e : { ...e, sets: e.sets.map((s) => ({ ...s, done: false })) },
     );
     expect(optimizedOrder(data, started)).toBeNull();
+  });
+});
+
+describe("optimized order after manual changes", () => {
+  it("restores the same order whatever the user dragged", () => {
+    const data = build([
+      { daysAgo: 0, exercises: { bench_press: [[60, 8]], lat_pulldown: [[50, 10]], squat: [[80, 8]], db_curl: [[12, 10]] } },
+    ]);
+    const fresh = data.workouts[0]!.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: false })) }));
+    const ids = optimizedOrder(data, fresh)!;
+    expect(keysOf(data, ids)).toEqual(["squat", "bench_press", "lat_pulldown", "db_curl"]);
+    // Bench dragged above squat (same tier): optimizing puts squat first again.
+    const byId = new Map(fresh.map((e) => [e.id, e]));
+    const dragged = [ids[1]!, ids[0]!, ids[2]!, ids[3]!].map((id) => byId.get(id)!);
+    expect(keysOf(data, optimizedOrder(data, dragged)!)).toEqual(["squat", "bench_press", "lat_pulldown", "db_curl"]);
   });
 });
