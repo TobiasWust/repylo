@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { muscleDetail } from "./muscle";
+import { catchUpExercises, muscleDetail } from "./muscle";
 import { build, type SetSpec } from "../test/fixtures";
 
 const sets = (n: number): SetSpec[] => Array.from({ length: n }, () => [50, 10]);
@@ -28,5 +28,18 @@ describe("muscle detail", () => {
   it("has no suggestions once the weekly target is met", () => {
     const data = build([0, 7, 14, 21].map((daysAgo) => ({ daysAgo, exercises: { leg_curl_seated: sets(12) } })));
     expect(muscleDetail(data, "hamstrings").suggestions).toEqual([]);
+  });
+});
+
+describe("catching up on a muscle", () => {
+  it("suggests the user's own exercises first, then new ones", () => {
+    const data = build([
+      { daysAgo: 3, exercises: { leg_extension: [[40, 12]], bench_press: [[60, 8]] } },
+      { daysAgo: 6, exercises: { leg_extension: [[40, 12]] } },
+    ]);
+    const list = catchUpExercises(data, "quads");
+    expect(list[0]).toBe("leg_extension");
+    expect(list).toHaveLength(3);
+    expect(list.every((k) => data.exercises.get(k)!.primary[0] === "quads")).toBe(true);
   });
 });

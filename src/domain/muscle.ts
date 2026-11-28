@@ -79,3 +79,30 @@ export const muscleDetail = (data: Data, muscle: Muscle, now: number = Date.now(
 
   return { muscle, weeklyAverage, thisWeek, target, recovery, exercises, suggestions };
 };
+
+/**
+ * Exercises to make up for too few sets on a muscle: the user's own exercises
+ * for it first (more sets of a known exercise is the easiest way), then new
+ * ones where it's the main muscle, on equipment the user already trains with.
+ */
+export const catchUpExercises = (data: Data, muscle: Muscle, count = 3, now: number = Date.now()): string[] => {
+  const day = toDay(new Date(now));
+  const usage = new Map<string, number>();
+  const equipment = new Set<string>();
+  for (const w of data.workouts) {
+    if (w.date < addDays(day, -55) || w.date > day) continue;
+    for (const e of w.exercises) {
+      if (!e.sets.some(hasValue)) continue;
+      const ex = getExercise(data, e.exerciseKey);
+      equipment.add(ex.equipment);
+      if (ex.primary[0] === muscle) usage.set(e.exerciseKey, (usage.get(e.exerciseKey) ?? 0) + 1);
+    }
+  }
+  const own = [...usage].sort((a, b) => b[1] - a[1]).map(([key]) => key);
+  const fresh = [...data.exercises.values()]
+    .filter((e) => e.primary[0] === muscle && !usage.has(e.key) && e.pattern !== "cardio" && e.metric !== "time")
+    .map((e) => ({ key: e.key, score: (equipment.has(e.equipment) ? 2 : 0) + (e.primary.length === 1 ? 1 : 0) }))
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.key);
+  return [...own, ...fresh].slice(0, count);
+};

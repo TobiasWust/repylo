@@ -21,6 +21,7 @@ import { Sticker } from "../../ui/stickers";
 import { StrengthOverview } from "../../ui/StrengthLevel";
 import { ReadinessCard } from "./ReadinessCard";
 import { BalanceCard } from "./BalanceCard";
+import { CatchUp } from "./CatchUp";
 import { DepotCard } from "./DepotCard";
 
 export const Stats = () => {
@@ -31,6 +32,7 @@ export const Stats = () => {
   const last7 = useMemo(() => setsPerMuscle(data, addDays(today(), -6)), [data]);
   const prs = useMemo(() => recentPrs(data, 6), [data]);
   const [target, upper] = weeklySetTarget[data.settings.goal];
+  const majorSets = useMemo(() => new Map(majorMuscles.map((m) => [m, last7.get(m) ?? 0])), [last7]);
 
   if (days.size === 0)
     return (
@@ -124,6 +126,7 @@ export const Stats = () => {
             );
           })}
         </div>
+        <CatchUp sets={majorSets} target={target} />
       </section>
 
       <BalanceCard />

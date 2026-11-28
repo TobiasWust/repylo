@@ -743,6 +743,18 @@ button.week-dot {
   margin-left: 6px;
   vertical-align: 1px;
 }
+/* "Catch up" under sets per muscle: muscles short of their target, with exercises. */
+.catch-up {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.catch-up-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .coach-tip {
   border: var(--line);
   border-radius: var(--radius);
