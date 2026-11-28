@@ -743,18 +743,6 @@ button.week-dot {
   margin-left: 6px;
   vertical-align: 1px;
 }
-/* "Catch up" under sets per muscle: muscles short of their target, with exercises. */
-.catch-up {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 6px;
-}
-.catch-up-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 .coach-tip {
   border: var(--line);
   border-radius: var(--radius);
@@ -1543,11 +1531,33 @@ textarea.text-input {
 }
 .muscle-row {
   display: grid;
-  grid-template-columns: 112px 1fr 34px;
+  grid-template-columns: 112px 1fr 34px 20px;
   gap: 8px;
   align-items: center;
   font-size: 13px;
   font-weight: 600;
+  width: 100%;
+  text-align: left;
+  padding: 2px 0;
+}
+/* Tap a muscle for exercises; "+" marks muscles short of their target. */
+.muscle-more {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 800;
+}
+.muscle-more.short {
+  color: var(--ink);
+  background: var(--yellow);
+  border: var(--line);
+  border-radius: 999px;
+  line-height: 18px;
+}
+.muscle-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 10px;
 }
 .muscle-track {
   position: relative;
@@ -2034,7 +2044,7 @@ body:has(.overlay-screen) .rest-timer {
     grid-template-columns: repeat(3, 1fr);
   }
   .muscle-row {
-    grid-template-columns: 92px 1fr 30px;
+    grid-template-columns: 92px 1fr 30px 20px;
   }
 }
 

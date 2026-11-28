@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import type { Muscle } from "../../domain/exercises";
 import { addDays, today, weekStart } from "../../domain/dates";
 import { getExercise } from "../../domain/model";
 import {
@@ -21,7 +22,7 @@ import { Sticker } from "../../ui/stickers";
 import { StrengthOverview } from "../../ui/StrengthLevel";
 import { ReadinessCard } from "./ReadinessCard";
 import { BalanceCard } from "./BalanceCard";
-import { CatchUp } from "./CatchUp";
+import { MuscleExercises } from "./MuscleExercises";
 import { DepotCard } from "./DepotCard";
 
 export const Stats = () => {
@@ -32,7 +33,8 @@ export const Stats = () => {
   const last7 = useMemo(() => setsPerMuscle(data, addDays(today(), -6)), [data]);
   const prs = useMemo(() => recentPrs(data, 6), [data]);
   const [target, upper] = weeklySetTarget[data.settings.goal];
-  const majorSets = useMemo(() => new Map(majorMuscles.map((m) => [m, last7.get(m) ?? 0])), [last7]);
+  // Tap a muscle's bar for exercises to train it (marked "+" when short of the target).
+  const [openMuscle, setOpenMuscle] = useState<Muscle | null>(null);
 
   if (days.size === 0)
     return (
@@ -111,22 +113,31 @@ export const Stats = () => {
           {majorMuscles.map((m, i) => {
             const value = last7.get(m) ?? 0;
             const status = value >= target ? (value > upper ? "over" : "good") : value >= target / 2 ? "low" : "none";
+            const short = value < target;
             return (
-              <div key={m} className="muscle-row">
-                <span className="muscle-name">{muscleName(m, lang)}</span>
-                <div className="muscle-track">
-                  <div
-                    className={`muscle-fill ${status}`}
-                    style={{ width: `${Math.min(100, (value / upper) * 100)}%`, "--i": i } as React.CSSProperties}
-                  />
-                  <div className="muscle-target" style={{ left: `${(target / upper) * 100}%` }} />
-                </div>
-                <span className="muscle-value">{formatNumber(value, lang, 1)}</span>
+              <div key={m}>
+                <button
+                  className={`muscle-row ${openMuscle === m ? "open" : ""}`}
+                  onClick={() => setOpenMuscle(openMuscle === m ? null : m)}
+                  aria-expanded={openMuscle === m}
+                  aria-label={`${muscleName(m, lang)}: ${t("Übungen anzeigen", "show exercises")}`}
+                >
+                  <span className="muscle-name">{muscleName(m, lang)}</span>
+                  <div className="muscle-track">
+                    <div
+                      className={`muscle-fill ${status}`}
+                      style={{ width: `${Math.min(100, (value / upper) * 100)}%`, "--i": i } as React.CSSProperties}
+                    />
+                    <div className="muscle-target" style={{ left: `${(target / upper) * 100}%` }} />
+                  </div>
+                  <span className="muscle-value">{formatNumber(value, lang, 1)}</span>
+                  <span className={`muscle-more ${short ? "short" : ""}`}>{openMuscle === m ? "–" : short ? "+" : "›"}</span>
+                </button>
+                {openMuscle === m && <MuscleExercises muscle={m} />}
               </div>
             );
           })}
         </div>
-        <CatchUp sets={majorSets} target={target} />
       </section>
 
       <BalanceCard />
