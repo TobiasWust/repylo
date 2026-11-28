@@ -4,6 +4,7 @@ import { repRange, suggestProgression } from "../domain/progression";
 import { bodyWeightAt, exerciseSessions, records } from "../domain/stats";
 import { linkedProgress, relatedExercises } from "../domain/linked";
 import { notTheSame, synonyms } from "../domain/synonyms";
+import { sideFactors } from "../domain/sides";
 import { formatDuration, formatNumber, toUnit } from "../domain/units";
 import { Icon, LineChart, Segmented } from "../ui/components";
 import { useApp } from "../ui/context";
@@ -45,6 +46,7 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
         return s.totalDistance / 1000;
     }
   };
+  const oneSided = useMemo(() => sideFactors(exerciseKey, sessions).map((f) => f === 2), [exerciseKey, sessions]);
   // Replacement exercises the user has done (same movement on another machine):
   // their progress can be shown together with this one, chained in percent.
   const related = useMemo(
@@ -64,7 +66,13 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
         label: `${formatDate(p.date, lang)} · ${exerciseName(getExercise(data, p.exerciseKey))}`,
         color: colorOf(p.exerciseKey),
       }))
-    : sessions.map((s) => ({ x: parseDay(s.date).getTime(), y: value(s), label: formatDate(s.date, lang) }));
+    : sessions.map((s, i) => ({
+        x: parseDay(s.date).getTime(),
+        y: value(s),
+        // Probably one leg/arm at a time: shown as it was logged, but marked.
+        label: oneSided[i] ? `${formatDate(s.date, lang)} (${t("einseitig?", "one-sided?")})` : formatDate(s.date, lang),
+        color: oneSided[i] ? "var(--sky)" : undefined,
+      }));
   const format = (y: number) =>
     showLinked
       ? `${y >= 0 ? "+" : "−"}${formatNumber(Math.abs(y), lang, 0)} %`
@@ -201,6 +209,14 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
               <Segmented label={t("Verlauf", "Progress")} value={metric} onChange={setMetric} options={metricOptions} />
             )}
             <LineChart points={points} format={format} />
+            {!showLinked && oneSided.some(Boolean) && (
+              <div className="chart-legend">
+                <span>
+                  <i style={{ background: "var(--sky)" }} />{" "}
+                  {t("Wahrscheinlich einseitig (etwa halbes Gewicht)", "Probably one-sided (about half the weight)")}
+                </span>
+              </div>
+            )}
             {showLinked && (
               <>
                 <div className="chart-legend">
