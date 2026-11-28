@@ -73,11 +73,23 @@ export const orderTier = (data: Data, key: string): number => {
 /** The workout's exercise ids in optimized order, or null when nothing would change. */
 export const optimizedOrder = (data: Data, exercises: readonly WorkoutExercise[]): string[] | null => {
   const movable = (e: WorkoutExercise) => !e.sets.some((s) => s.done);
-  const sorted = exercises
+  const ranked = exercises
     .filter(movable)
-    .map((e, i) => ({ e, i, tier: orderTier(data, e.exerciseKey) }))
-    .sort((a, b) => a.tier - b.tier || rankOf(a.e.exerciseKey) - rankOf(b.e.exerciseKey) || a.i - b.i)
-    .map((x) => x.e);
+    .map((e, i) => ({ e, i, tier: orderTier(data, e.exerciseKey), muscle: getExercise(data, e.exerciseKey).primary[0] ?? null }))
+    .sort((a, b) => a.tier - b.tier || rankOf(a.e.exerciseKey) - rankOf(b.e.exerciseKey) || a.i - b.i);
+  // Don't hit the same muscle twice in a row: within a tier, the next one is
+  // the most important exercise for a *different* main muscle, so each muscle
+  // rests while another works (Simão et al. 2012). Big lifts still go first;
+  // when only one muscle is left, it simply follows.
+  const sorted: WorkoutExercise[] = [];
+  let last: string | null = null;
+  while (ranked.length > 0) {
+    const tier = ranked[0]!.tier;
+    const index = ranked.findIndex((x) => x.tier === tier && (x.muscle === null || x.muscle !== last));
+    const [next] = ranked.splice(index >= 0 ? index : 0, 1);
+    sorted.push(next!.e);
+    last = next!.muscle;
+  }
   // Moved exercises fill the slots of moved exercises; started ones keep theirs.
   const ids = exercises.map((e) => (movable(e) ? sorted.shift()!.id : e.id));
   return ids.every((id, i) => id === exercises[i]!.id) ? null : ids;

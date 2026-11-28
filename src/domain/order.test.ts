@@ -54,3 +54,22 @@ describe("optimized order after manual changes", () => {
     expect(keysOf(data, optimizedOrder(data, dragged)!)).toEqual(["squat", "bench_press", "lat_pulldown", "db_curl"]);
   });
 });
+
+describe("optimized order alternates muscles", () => {
+  it("doesn't put two exercises for the same muscle back to back", () => {
+    const data = build([
+      {
+        daysAgo: 0,
+        exercises: { bench_press: [[60, 8]], incline_bench_press: [[50, 8]], lat_pulldown: [[50, 10]], cable_row: [[45, 10]] },
+      },
+    ]);
+    const fresh = data.workouts[0]!.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: false })) }));
+    expect(keysOf(data, optimizedOrder(data, fresh)!)).toEqual(["bench_press", "lat_pulldown", "incline_bench_press", "cable_row"]);
+  });
+
+  it("keeps same-muscle exercises together when nothing else is left", () => {
+    const data = build([{ daysAgo: 0, exercises: { cable_fly: [[15, 12]], bench_press: [[60, 8]], incline_bench_press: [[50, 8]] } }]);
+    const fresh = data.workouts[0]!.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s, done: false })) }));
+    expect(keysOf(data, optimizedOrder(data, fresh)!)).toEqual(["bench_press", "incline_bench_press", "cable_fly"]);
+  });
+});
