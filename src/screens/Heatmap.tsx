@@ -78,7 +78,7 @@ const DayInfo = ({ day, column, pinned, onUnpin }: { day: string; column: number
  * GitHub-style heatmap of the last 20 weeks. With a mouse, hovering previews
  * a day; a click (or tap) pins it so the bubble's buttons can be used.
  */
-export const Heatmap = ({ days, cardio }: { days: ReadonlySet<string>; cardio: ReadonlySet<string> }) => {
+export const Heatmap = ({ days, recovery }: { days: ReadonlySet<string>; recovery: ReadonlySet<string> }) => {
   const { t, lang } = useApp();
   const start = addDays(weekStart(today()), -7 * 19);
   const weeks = Array.from({ length: 20 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
@@ -97,7 +97,7 @@ export const Heatmap = ({ days, cardio }: { days: ReadonlySet<string>; cardio: R
             {week.map((d) => (
               <button
                 key={d}
-                className={`heat ${days.has(d) ? "on" : cardio.has(d) ? "cardio" : ""} ${d > today() ? "future" : ""} ${selected?.day === d ? "selected" : ""}`}
+                className={`heat ${days.has(d) ? "on" : recovery.has(d) ? "recovery" : ""} ${d > today() ? "future" : ""} ${selected?.day === d ? "selected" : ""}`}
                 disabled={d > today()}
                 aria-label={formatDate(d, lang, "long")}
                 aria-pressed={selected?.pinned === true && selected.day === d}
@@ -118,10 +118,10 @@ export const Heatmap = ({ days, cardio }: { days: ReadonlySet<string>; cardio: R
         />
       ) : (
         <p className="hint">
-          {cardio.size > 0
+          {recovery.size > 0
             ? t(
-                "Tippe auf einen Tag für Details. Hell: nur Cardio, zählt nicht als Trainingstag.",
-                "Tap a day for details. Light: cardio only, doesn't count as a training day.",
+                "Tippe auf einen Tag für Details. Hell: nur Cardio oder Dehnen, zählt nicht als Trainingstag.",
+                "Tap a day for details. Light: only cardio or stretching, doesn't count as a training day.",
               )
             : t("Tippe auf einen Tag für Details.", "Tap a day for details.")}
         </p>

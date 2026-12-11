@@ -99,6 +99,8 @@ export const synonyms: Readonly<Record<string, readonly string[]>> = {
   walking: ["Spaziergang", "Gehen"],
   ski_erg: ["SkiErg", "Skiergometer"],
   assault_bike: ["Assault Bike", "Fan Bike", "Echo Bike"],
+  stretching: ["Dehnübungen", "Stretchen", "Cool-down"],
+  mobility: ["Mobilität", "Mobilisation", "Faszienrolle", "Foam Rolling"],
   machine_chest_press: ["Chest Press", "Brustdrücken Maschine", "Bankdrücken Maschine", "Brustpresse sitzend"],
   incline_machine_press: ["Schrägbank Maschine", "Schrägbankpresse", "Incline Chest Press", "Obere Brustpresse"],
   smith_bench_press: ["Bankdrücken Smith Machine", "Smith Bench"],

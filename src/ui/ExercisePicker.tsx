@@ -60,7 +60,7 @@ const CustomExerciseForm = ({ onCreated, onCancel }: { onCreated: (key: string) 
       <label>
         {t("Bewegung", "Movement")}
         <select className="text-input" value={pattern} onChange={(e) => setPattern(e.target.value as Pattern)}>
-          {(["push", "pull", "legs", "core", "cardio"] as const).map((x) => (
+          {(["push", "pull", "legs", "core", "cardio", "mobility"] as const).map((x) => (
             <option key={x} value={x}>
               {patternName(x, lang)}
             </option>

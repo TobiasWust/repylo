@@ -249,7 +249,7 @@ export const buildData = (rows: Rows): Data => {
         "other",
       ),
       metric: oneOf<Metric>(r.metric, ["weight", "bodyweight", "time", "cardio"], "weight"),
-      pattern: oneOf<Pattern>(r.pattern, ["push", "pull", "legs", "core", "cardio"], "core"),
+      pattern: oneOf<Pattern>(r.pattern, ["push", "pull", "legs", "core", "cardio", "mobility"], "core"),
       primary: parseMuscles(r.primary),
       secondary: parseMuscles(r.secondary),
       variants: [],

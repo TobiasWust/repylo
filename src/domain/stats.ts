@@ -1,5 +1,5 @@
 import { addDays, daysBetween, toDay, today, weekStart } from "./dates";
-import { minorMuscles, muscles, type Muscle } from "./exercises";
+import { isRecovery, minorMuscles, muscles, type Muscle } from "./exercises";
 import { getExercise, type Data, type SetEntry, type Workout } from "./model";
 
 export const hasValue = (s: SetEntry): boolean => (s.reps ?? 0) > 0 || (s.duration ?? 0) > 0 || (s.distance ?? 0) > 0;
@@ -197,17 +197,18 @@ export const majorMuscles = muscles.filter((m) => !minorMuscles.has(m));
 const logged = (w: Workout): boolean => w.exercises.some((e) => e.sets.some(hasValue));
 
 /**
- * Whether a workout counts as training: a logged set of anything but cardio.
- * A walk on a rest day is nice, but it doesn't fill the weekly goal.
+ * Whether a workout counts as training: a logged set of anything but cardio
+ * or mobility. A walk or stretching on a rest day is nice, but it doesn't
+ * fill the weekly goal.
  */
 export const isTraining = (data: Data, w: Workout): boolean =>
-  w.exercises.some((e) => getExercise(data, e.exerciseKey).pattern !== "cardio" && e.sets.some(hasValue));
+  w.exercises.some((e) => !isRecovery(getExercise(data, e.exerciseKey)) && e.sets.some(hasValue));
 
 /** Days with training (cardio-only days don't count). */
 export const trainedDays = (data: Data): Set<string> => new Set(data.workouts.filter((w) => isTraining(data, w)).map((w) => w.date));
 
-/** Days with logged cardio but no training – shown, but not counted. */
-export const cardioDays = (data: Data): Set<string> => {
+/** Days with only cardio or mobility logged (active recovery) – shown, but not counted. */
+export const recoveryDays = (data: Data): Set<string> => {
   const trained = trainedDays(data);
   return new Set(data.workouts.filter((w) => logged(w) && !trained.has(w.date)).map((w) => w.date));
 };

@@ -6,7 +6,7 @@
  * Ranking: listed variants first, then how closely the main muscles match,
  * then the same movement pattern, then exercises the user already knows.
  */
-import type { Exercise } from "./exercises";
+import { isRecovery, type Exercise } from "./exercises";
 import { getExercise, type Data } from "./model";
 import { hasValue } from "./stats";
 
@@ -19,14 +19,16 @@ const overlap = (a: readonly string[], b: readonly string[]): number => {
 export const alternatives = (data: Data, exerciseKey: string, exclude: ReadonlySet<string> = new Set()): Exercise[] => {
   const target = getExercise(data, exerciseKey);
   const known = new Set(data.workouts.flatMap((w) => w.exercises.filter((e) => e.sets.some(hasValue)).map((e) => e.exerciseKey)));
-  const isCardio = target.pattern === "cardio";
+  // Cardio is swapped for cardio, mobility for mobility, strength for strength.
+  const group = (e: Exercise) => (isRecovery(e) ? e.pattern : "strength");
+  const recovery = isRecovery(target);
 
   const scored: { exercise: Exercise; score: number }[] = [];
   for (const e of data.exercises.values()) {
     if (e.key === exerciseKey || exclude.has(e.key)) continue;
-    if ((e.pattern === "cardio") !== isCardio) continue;
+    if (group(e) !== group(target)) continue;
     const muscles = overlap(target.primary, e.primary);
-    if (!isCardio && muscles === 0) continue;
+    if (!recovery && muscles === 0) continue;
     const variant = target.variants.includes(e.key) || e.variants.includes(exerciseKey);
     const score =
       (variant ? 5 : 0) +

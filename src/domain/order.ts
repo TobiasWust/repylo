@@ -8,7 +8,7 @@
  * shoulders, big before small – so after any manual reordering, "optimize"
  * gives the same result again. Only exercises without a done set move.
  */
-import type { Muscle } from "./exercises";
+import { isRecovery, type Muscle } from "./exercises";
 import { getExercise, type Data, type WorkoutExercise } from "./model";
 import { compoundMovements, movementOf, type Movement } from "./movement";
 
@@ -81,7 +81,7 @@ const regionOf: Record<Muscle, string> = {
 
 export const orderTier = (data: Data, key: string): number => {
   const exercise = getExercise(data, key);
-  if (exercise.pattern === "cardio") return 4;
+  if (isRecovery(exercise)) return 4;
   const movement = movementOf(key);
   if (!movement) return exercise.pattern === "core" ? 3 : 1;
   if (compoundMovements.has(movement)) return 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { builtinExercises } from "./exercises";
+import { builtinExercises, isRecovery } from "./exercises";
 import {
   breakBefore,
   comebackRule,
@@ -49,7 +49,7 @@ const history: WorkoutSpec[] = [
 
 describe("movement classes", () => {
   it("cover every built-in strength exercise", () => {
-    const missing = builtinExercises.filter((e) => e.pattern !== "cardio" && movementOf(e.key) === null).map((e) => e.key);
+    const missing = builtinExercises.filter((e) => !isRecovery(e) && movementOf(e.key) === null).map((e) => e.key);
     expect(missing).toEqual([]);
   });
 });

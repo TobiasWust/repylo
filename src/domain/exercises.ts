@@ -39,7 +39,13 @@ export type Equipment = "barbell" | "dumbbell" | "kettlebell" | "machine" | "egy
  */
 export type Metric = "weight" | "bodyweight" | "time" | "cardio";
 
-export type Pattern = "push" | "pull" | "legs" | "core" | "cardio";
+export type Pattern = "push" | "pull" | "legs" | "core" | "cardio" | "mobility";
+
+/**
+ * Cardio and mobility: good for recovery, but not training in the sense of the
+ * weekly goal, and never suggested in place of a strength exercise.
+ */
+export const isRecovery = (e: { readonly pattern: Pattern }): boolean => e.pattern === "cardio" || e.pattern === "mobility";
 
 export interface Exercise {
   readonly key: string;
@@ -238,6 +244,10 @@ const defs: Def[] = [
   ["ski_erg", "Ski-Ergometer", "Ski Erg", "cardio", "cardio", "cardio", [], [], ["rowing_machine"]],
   ["assault_bike", "Air Bike", "Air Bike", "cardio", "cardio", "cardio", [], [], ["bike"]],
   ["battle_ropes", "Battle Ropes", "Battle Ropes", "cardio", "time", "cardio", ["shoulders"], ["abs"], []],
+  // Mobility: logged as time only, kept general on purpose (no stretch per muscle).
+  ["stretching", "Dehnen", "Stretching", "other", "time", "mobility", [], [], ["mobility", "yoga"]],
+  ["mobility", "Mobility / Beweglichkeit", "Mobility", "other", "time", "mobility", [], [], ["stretching", "yoga"]],
+  ["yoga", "Yoga", "Yoga", "other", "time", "mobility", [], [], ["stretching", "mobility"]],
 ];
 
 export const builtinExercises: readonly Exercise[] = defs.map(

@@ -14,7 +14,7 @@ import {
   weekStreak,
   workoutsPerWeek,
   trainedDays,
-  cardioDays,
+  recoveryDays,
 } from "./stats";
 import { build } from "../test/fixtures";
 
@@ -122,10 +122,11 @@ describe("workouts per week", () => {
   });
 });
 
-describe("cardio-only days", () => {
+describe("cardio- or stretching-only days", () => {
   const data = build([
     { daysAgo: 1, exercises: { walking: [[null, 1]] } },
     { daysAgo: 2, exercises: { squat: [[100, 5]], treadmill: [[null, 1]] } },
+    { daysAgo: 3, exercises: { stretching: [[null, 1]] } },
   ]);
 
   it("don't count as training days", () => {
@@ -133,7 +134,7 @@ describe("cardio-only days", () => {
   });
 
   it("are listed separately", () => {
-    expect([...cardioDays(data)]).toEqual([addDays(today(), -1)]);
+    expect([...recoveryDays(data)].sort()).toEqual([addDays(today(), -3), addDays(today(), -1)]);
   });
 });
 

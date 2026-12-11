@@ -91,6 +91,7 @@ const patternNames: Record<Pattern, [string, string]> = {
   legs: ["Beine", "Legs"],
   core: ["Rumpf", "Core"],
   cardio: ["Cardio", "Cardio"],
+  mobility: ["Mobility", "Mobility"],
 };
 export const patternName = (p: Pattern, lang: Language) => patternNames[p][lang === "de" ? 0 : 1];
 

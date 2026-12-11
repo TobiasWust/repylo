@@ -74,10 +74,11 @@ export const suggestProgression = (data: Data, exerciseKey: string, beforeWorkou
   const unit = data.settings.unit;
   const copy = (s: TemplateSet): TemplateSet => ({ weight: s.weight, reps: s.reps, duration: s.duration, distance: s.distance });
 
-  if (exercise.metric === "time") {
+  if (exercise.metric === "time" && exercise.pattern !== "mobility") {
     return { kind: "addTime", last, sets: last.sets.map((s) => ({ ...copy(s), duration: (s.duration ?? 0) + 5 })) };
   }
-  if (exercise.metric === "cardio") {
+  // Cardio and stretching: no "hold 5 s longer" – just the same again.
+  if (exercise.metric === "cardio" || exercise.pattern === "mobility") {
     return { kind: "repeat", last, sets: last.sets.map(copy) };
   }
 

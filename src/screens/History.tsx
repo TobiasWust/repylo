@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { getExercise } from "../domain/model";
-import { cardioDays, hasValue, trainedDays, workoutTimes } from "../domain/stats";
+import { recoveryDays, hasValue, trainedDays, workoutTimes } from "../domain/stats";
 import { Heatmap } from "./Heatmap";
 import { formatNumber, toUnit } from "../domain/units";
 import { BackfillSheet } from "../ui/BackfillSheet";
@@ -14,7 +14,7 @@ export const History = () => {
   const unit = data.settings.unit;
   const [backfill, setBackfill] = useState(false);
   const days = useMemo(() => trainedDays(data), [data]);
-  const cardio = useMemo(() => cardioDays(data), [data]);
+  const recovery = useMemo(() => recoveryDays(data), [data]);
   const months = new Map<string, typeof data.workouts>();
   for (const w of data.workouts) {
     const key = w.date.slice(0, 7);
@@ -32,10 +32,10 @@ export const History = () => {
       {data.workouts.length === 0 && (
         <Empty sticker="calendar">{t("Hier erscheinen deine Trainings.", "Your workouts will appear here.")}</Empty>
       )}
-      {days.size + cardio.size > 0 && (
+      {days.size + recovery.size > 0 && (
         <section className="card">
           <h2 className="card-title">{t("Trainingstage", "Training days")}</h2>
-          <Heatmap days={days} cardio={cardio} />
+          <Heatmap days={days} recovery={recovery} />
         </section>
       )}
       {[...months].map(([month, workouts]) => (

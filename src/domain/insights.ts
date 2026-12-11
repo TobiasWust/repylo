@@ -23,7 +23,7 @@
  *   (Bosquet et al. 2013) and returns quickly (Ogasawara et al. 2013).
  */
 import { addDays, daysBetween, weekStart } from "./dates";
-import type { Muscle } from "./exercises";
+import { isRecovery, type Muscle } from "./exercises";
 import { goalFor, getExercise, type Data, type Workout } from "./model";
 import { compoundMovements, lengthened, movementOf, variedMovements, type Movement } from "./movement";
 import { pickExercises } from "./pick";
@@ -229,7 +229,7 @@ export const repRangeRule = (data: Data, now: string): Suggestion[] => {
   // bodyweight, e.g. calf raises): suggest a loaded version of the movement.
   for (const key of new Set(recent.flatMap((w) => w.exercises.map((e) => e.exerciseKey)))) {
     const ex = getExercise(data, key);
-    if (ex.pattern === "core" || ex.pattern === "cardio" || goalFor(data, key) !== "hypertrophy") continue;
+    if (ex.pattern === "core" || isRecovery(ex) || goalFor(data, key) !== "hypertrophy") continue;
     const last2 = exerciseSessions(data, key).slice(-2);
     if (last2.length < 2 || !last2.every((s) => s.sets.every((x) => (x.reps ?? 0) > 30))) continue;
     const movement = movementOf(key);

@@ -364,7 +364,7 @@ small {
   background: var(--solid);
   color: var(--on-solid-warm);
 }
-.week-dot.cardio {
+.week-dot.recovery {
   background: color-mix(in srgb, var(--solid) 22%, transparent);
 }
 .week-dot.ready:not(.on) {
@@ -1524,7 +1524,7 @@ textarea.text-input {
   background: var(--brand);
   box-shadow: inset 0 0 0 1.5px var(--edge);
 }
-.heat.cardio {
+.heat.recovery {
   background: color-mix(in srgb, var(--brand) 35%, var(--track));
 }
 .heat.future {
