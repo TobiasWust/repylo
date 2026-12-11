@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { addDays, today, weekStart } from "../../domain/dates";
 import { getExercise } from "../../domain/model";
 import { computeSuggestions, homePauseKey } from "../../domain/suggestions";
-import { recoveryDays, hasValue, majorMuscles, recentPrs, trainedDays, weekStreak } from "../../domain/stats";
+import { recoveryDays, hasValue, isPlanned, majorMuscles, recentPrs, trainedDays, weekStreak } from "../../domain/stats";
 import { muscleRecovery } from "../../domain/recovery";
 import { InstallCard } from "../../ui/InstallCard";
 import { SupportCard } from "../../ui/SupportCard";
@@ -25,6 +25,9 @@ export const Home = () => {
   const app = useApp();
   const { t, data, actions, open, lang, exerciseName, setTab } = app;
   const todays = data.workouts.find((w) => w.date === today());
+  // Planned for today and not started yet; or planned for an earlier day and never started.
+  const planned = data.workouts.find((w) => w.date === today() && isPlanned(w));
+  const stale = data.workouts.find((w) => w.date < today() && isPlanned(w));
   // Read the clock once per mount; render must stay pure.
   const [now] = useState(Date.now);
   // Recompute when data changes; "now" is fixed per render on purpose.
@@ -83,6 +86,7 @@ export const Home = () => {
       return [t(`Aktive Erholung – ${names}`, `Active recovery – ${names}`), minutes > 0 && `${minutes} min`].filter(Boolean).join(" · ");
     }
     if (d < today()) return t("Ruhetag", "Rest day");
+    if (d === today() && planned) return t(`Geplant – ${plannedName(planned)}`, `Planned – ${plannedName(planned)}`);
     if (d === today()) return t("Heute noch kein Training", "No training yet today");
     if (readyDays.has(d)) return t("Wieder fit – alle Muskeln erholt", "Ready again – all muscles recovered");
     const notYet = recovering.filter((r) => r.readyOn! > d).map((r) => muscleName(r.muscle, lang));
@@ -104,6 +108,14 @@ export const Home = () => {
 
   const [planSheet, setPlanSheet] = useState(false);
   const startToday = () => open({ type: "workout", id: ensureTodayWorkout(data, actions).id });
+  const planToday = () => open({ type: "workout", id: ensureTodayWorkout(data, actions, null, true).id });
+  const plannedName = (w: NonNullable<typeof planned>) =>
+    data.templates.find((x) => x.id === w.templateId)?.name ??
+    (w.exercises
+      .map((e) => exerciseName(getExercise(data, e.exerciseKey)))
+      .slice(0, 2)
+      .join(", ") ||
+      t("noch leer", "still empty"));
   const startTemplate = (templateId: string) => {
     const template = data.templates.find((x) => x.id === templateId);
     if (!template) return;
@@ -172,7 +184,23 @@ export const Home = () => {
             <strong>{new Date(`${selectedDay}T12:00`).toLocaleDateString(lang, { weekday: "long" })}:</strong> {dayInfo(selectedDay)}
           </p>
         )}
-        {todays?.finishedAt != null ? (
+        {planned ? (
+          // Planned earlier, started now: look at the plan, or go.
+          <>
+            <p className="planned-line">
+              <strong>{t("Geplant:", "Planned:")}</strong> {plannedName(planned)} · {planned.exercises.length}{" "}
+              {plural(planned.exercises.length, t("Übung", "exercise"), t("Übungen", "exercises"))}
+            </p>
+            <div className="action-grid">
+              <button className="button" onClick={() => open({ type: "workout", id: planned.id })}>
+                <Icon name="pencil" /> {t("Plan bearbeiten", "Edit plan")}
+              </button>
+              <button className="button dark" onClick={startToday}>
+                <Icon name="bolt" /> {t("Jetzt starten", "Start now")}
+              </button>
+            </div>
+          </>
+        ) : todays?.finishedAt != null ? (
           // Done for today: look at it, or start another one.
           <div className="action-grid">
             <button className="button" onClick={() => open({ type: "workout", id: todays.id })}>
@@ -183,12 +211,46 @@ export const Home = () => {
             </button>
           </div>
         ) : (
-          <button className="button dark big full" onClick={startToday}>
-            <Icon name={todays ? "dumbbell" : "bolt"} />
-            {todays ? t("Heutiges Training fortsetzen", "Continue today’s workout") : t("Training starten", "Start workout")}
-          </button>
+          <>
+            <button className="button dark big full" onClick={startToday}>
+              <Icon name={todays ? "dumbbell" : "bolt"} />
+              {todays ? t("Heutiges Training fortsetzen", "Continue today’s workout") : t("Training starten", "Start workout")}
+            </button>
+            {!todays && (
+              <button className="button full" onClick={planToday}>
+                <Icon name="calendar" /> {t("Für später planen", "Plan for later")}
+              </button>
+            )}
+          </>
         )}
       </section>
+
+      {stale && (
+        <section className="card">
+          <div className="suggestion-head">
+            <Sticker name="calendar" size={34} />
+            <h3>
+              {t(
+                `Für ${formatDate(stale.date, lang, "long")} geplant, aber nicht gestartet`,
+                `Planned for ${formatDate(stale.date, lang, "long")}, but not started`,
+              )}
+            </h3>
+          </div>
+          <p>
+            {plannedName(stale)} · {t("zählt nicht, solange es nicht gestartet ist.", "doesn’t count until it’s started.")}
+          </p>
+          <div className="action-grid">
+            <button className="button" onClick={() => actions.deleteWorkout(stale)}>
+              <Icon name="trash" /> {t("Löschen", "Delete")}
+            </button>
+            {planned || todays?.finishedAt === null ? null : (
+              <button className="button dark" onClick={() => actions.updateWorkout(stale.id, { date: today() })}>
+                <Icon name="forward" /> {t("Auf heute", "Move to today")}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {data.templates.length === 0 && (data.dismissedUntil.get("plan-offer") ?? 0) < now && (
         <section className="card plan-offer">

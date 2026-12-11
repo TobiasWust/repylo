@@ -1,28 +1,33 @@
 import type { Actions } from "../db/actions";
 import { today } from "../domain/dates";
 import type { Data, Template, TemplateItem, TemplateSet, Workout } from "../domain/model";
-import { exerciseSessions } from "../domain/stats";
+import { exerciseSessions, isPlanned } from "../domain/stats";
 import { suggestProgression } from "../domain/progression";
 import { estimateStart } from "../domain/estimate";
 
 /**
- * Today's workout, or a freshly created one. A new workout isn't in `data`
- * until Evolu's query refreshes, so we return a placeholder object with the
- * new id that callers can add exercises to immediately.
- */
-/**
  * Today's open workout, or a new one. A workout already marked done stays
  * done: adding from outside (quick start, suggestions, stats) starts another.
+ * With `plan`, a new one is only planned (started later); without, a planned
+ * one starts now. A new workout isn't in `data` until Evolu's query
+ * refreshes, so we return a placeholder object with the new id that callers
+ * can add exercises to immediately.
  */
-export const ensureTodayWorkout = (data: Data, actions: Actions, templateId: string | null = null): Workout => {
+export const ensureTodayWorkout = (data: Data, actions: Actions, templateId: string | null = null, plan = false): Workout => {
   const existing = data.workouts.find((w) => w.date === today() && w.finishedAt === null);
   if (existing) {
     if (templateId && !existing.templateId) actions.updateWorkout(existing.id, { templateId });
+    if (!plan && isPlanned(existing)) startPlanned(actions, existing);
     return existing;
   }
-  const id = actions.startWorkout(today(), templateId);
-  return { id, date: today(), startedAt: Date.now(), finishedAt: null, note: null, templateId, sleep: null, energy: null, exercises: [] };
+  const id = actions.startWorkout(today(), templateId, plan);
+  const startedAt = plan ? 0 : Date.now();
+  return { id, date: today(), startedAt, finishedAt: null, note: null, templateId, sleep: null, energy: null, exercises: [] };
 };
+
+/** Start a planned workout now. One planned for another day moves to today. */
+export const startPlanned = (actions: Actions, workout: Workout) =>
+  actions.updateWorkout(workout.id, { startedAt: Date.now(), ...(workout.date !== today() && { date: today() }) });
 
 const emptySet: TemplateSet = { weight: null, reps: null, duration: null, distance: null };
 

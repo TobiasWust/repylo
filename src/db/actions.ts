@@ -69,10 +69,11 @@ export const createActions = (evolu: AppEvolu) => {
   };
 
   return {
-    startWorkout: (date: string = today(), templateId: string | null = null): string =>
+    /** A planned workout has no start time (0) until it is started. */
+    startWorkout: (date: string = today(), templateId: string | null = null, planned = false): string =>
       evolu.insert("workout", {
         date: Text40.orThrow(date),
-        startedAt: int(Date.now()),
+        startedAt: int(planned ? 0 : Date.now()),
         templateId: templateId ? TemplateId.orThrow(templateId) : null,
       }).id,
 

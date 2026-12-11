@@ -138,6 +138,21 @@ describe("cardio- or stretching-only days", () => {
   });
 });
 
+describe("planned workouts", () => {
+  const data = build([
+    { daysAgo: 0, planned: true, exercises: { squat: [[120, 5]] } },
+    { daysAgo: 3, exercises: { squat: [[100, 5]] } },
+  ]);
+
+  it("don't count as training until started", () => {
+    expect([...trainedDays(data)]).toEqual([addDays(today(), -3)]);
+  });
+
+  it("are no session of their exercises", () => {
+    expect(exerciseSessions(data, "squat").map((s) => s.topWeight)).toEqual([100]);
+  });
+});
+
 describe("strength change", () => {
   it("averages each exercise's est. 1RM change against its last session before the range", () => {
     const data = build([

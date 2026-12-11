@@ -7,6 +7,8 @@ export interface WorkoutSpec {
   daysAgo: number;
   templateId?: string;
   exercises: Record<string, SetSpec[]>;
+  /** Planned for later, not started yet (no start time). */
+  planned?: boolean;
   /** How each exercise felt (1 easy, 2 right, 3 at the limit). */
   effort?: Record<string, number>;
 }
@@ -45,7 +47,8 @@ export const build = (workouts: WorkoutSpec[], extra: Partial<Rows> = {}): Data 
     w.push({
       id: workoutId,
       date: addDays(today(), -spec.daysAgo),
-      startedAt: wi,
+      // 0 would mean "planned, not started".
+      startedAt: spec.planned ? 0 : wi + 1,
       finishedAt: null,
       note: null,
       templateId: spec.templateId ?? null,

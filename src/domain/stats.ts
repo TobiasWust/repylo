@@ -86,7 +86,7 @@ export const exerciseSessions = (data: Data, key: string, beforeWorkoutId?: stri
   const sessions: Session[] = [];
   for (let i = data.workouts.length - 1; i >= 0; i--) {
     const w = data.workouts[i]!;
-    if (w.id === beforeWorkoutId || !isBefore(w)) continue;
+    if (w.id === beforeWorkoutId || !isBefore(w) || isPlanned(w)) continue;
     const sets = w.exercises.filter((e) => e.exerciseKey === key).flatMap((e) => e.sets.filter(hasValue));
     const note = w.exercises.find((e) => e.exerciseKey === key && e.note)?.note ?? null;
     const effort = w.exercises.find((e) => e.exerciseKey === key && e.effort)?.effort ?? null;
@@ -193,6 +193,12 @@ export const weeklySetTarget = { strength: [6, 12], hypertrophy: [10, 20], endur
 
 export const majorMuscles = muscles.filter((m) => !minorMuscles.has(m));
 
+/**
+ * Planned for later and not started yet: no start time, not finished. Its
+ * sets are a plan, not a record – they don't count anywhere until it starts.
+ */
+export const isPlanned = (w: Workout): boolean => w.startedAt === 0 && w.finishedAt === null;
+
 /** Whether a workout has any logged set. */
 const logged = (w: Workout): boolean => w.exercises.some((e) => e.sets.some(hasValue));
 
@@ -202,7 +208,7 @@ const logged = (w: Workout): boolean => w.exercises.some((e) => e.sets.some(hasV
  * fill the weekly goal.
  */
 export const isTraining = (data: Data, w: Workout): boolean =>
-  w.exercises.some((e) => !isRecovery(getExercise(data, e.exerciseKey)) && e.sets.some(hasValue));
+  !isPlanned(w) && w.exercises.some((e) => !isRecovery(getExercise(data, e.exerciseKey)) && e.sets.some(hasValue));
 
 /** Days with training (cardio-only days don't count). */
 export const trainedDays = (data: Data): Set<string> => new Set(data.workouts.filter((w) => isTraining(data, w)).map((w) => w.date));
@@ -210,7 +216,7 @@ export const trainedDays = (data: Data): Set<string> => new Set(data.workouts.fi
 /** Days with only cardio or mobility logged (active recovery) – shown, but not counted. */
 export const recoveryDays = (data: Data): Set<string> => {
   const trained = trainedDays(data);
-  return new Set(data.workouts.filter((w) => logged(w) && !trained.has(w.date)).map((w) => w.date));
+  return new Set(data.workouts.filter((w) => !isPlanned(w) && logged(w) && !trained.has(w.date)).map((w) => w.date));
 };
 
 /** Training days per week (keyed by Monday). */

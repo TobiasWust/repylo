@@ -1,13 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { parseDay, today } from "../../domain/dates";
 import type { WorkoutExercise } from "../../domain/model";
-import { hasValue, looksUnchecked, workoutTimes } from "../../domain/stats";
+import { hasValue, isPlanned, looksUnchecked, workoutTimes } from "../../domain/stats";
 import { Icon } from "../../ui/components";
 import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
 import { ExercisePicker } from "../../ui/ExercisePicker";
 import { formatDate, formatTimes, styleName } from "../../ui/text";
-import { initialSets } from "../../ui/workoutOps";
+import { initialSets, startPlanned } from "../../ui/workoutOps";
 import { counterpart } from "../../domain/switch";
 import { optimizedOrder } from "../../domain/order";
 import { StyleSheet } from "../../ui/StyleSheet";
@@ -33,12 +33,17 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
   const [more, setMore] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const workout = data.workouts.find((w) => w.id === id);
-  useWakeLock(workout?.date === today());
+  const planned = !!workout && isPlanned(workout);
+  useWakeLock(workout?.date === today() && !planned);
   // Exercises there when the screen opened (null while still loading); later ones slide in.
   const [initialExercises] = useState(() => (workout ? new Set(workout.exercises.map((e) => e.id)) : null));
   // The progress counter bumps when it changes, not when the screen opens.
   const doneCount = workout?.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0) ?? 0;
   const [openedWith] = useState(doneCount);
+  // Ticking off the first set of a planned workout starts it – easy to forget otherwise.
+  useEffect(() => {
+    if (workout && planned && doneCount > 0) startPlanned(actions, workout);
+  }, [workout, planned, doneCount, actions]);
   // A workout that was already finished when opened (e.g. from History) is
   // being looked at, not trained: everything starts collapsed.
   const [reviewing] = useState(() => workout?.finishedAt != null);
@@ -120,7 +125,7 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           <Icon name="back" />
         </button>
         <div className="overlay-title">
-          <h1>{t("Training", "Workout")}</h1>
+          <h1>{planned ? t("Geplantes Training", "Planned workout") : t("Training", "Workout")}</h1>
           <div className="overlay-sub">
             <DatePill
               value={workout.date}
@@ -139,9 +144,11 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
               {formatDate(workout.date, lang, "long")}
             </DatePill>
             <button className="time-pill" onClick={() => setSheet("time")}>
-              {times
-                ? `${times.end === null && workout.finishedAt === null ? t("seit ", "since ") : ""}${formatTimes(times, lang)}`
-                : t("Uhrzeit eintragen", "Add time")}
+              {planned
+                ? t("Noch nicht gestartet", "Not started yet")
+                : times
+                  ? `${times.end === null && workout.finishedAt === null ? t("seit ", "since ") : ""}${formatTimes(times, lang)}`
+                  : t("Uhrzeit eintragen", "Add time")}
             </button>
           </div>
         </div>
@@ -191,7 +198,7 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
         </div>
       )}
 
-      <Readiness workout={workout} />
+      {!planned && <Readiness workout={workout} />}
 
       {workout.exercises.length === 0 && (
         <div className="card hero empty-workout">
@@ -260,18 +267,24 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
         <button className={`button ${finishedBefore ? "full" : ""}`} onClick={() => setMore(!more)} aria-expanded={more}>
           <Icon name="more" /> {t("Mehr", "More")}
         </button>
-        {!finishedBefore && (
-          <button
-            className="button pink"
-            onClick={() => {
-              actions.updateWorkout(workout.id, { finished: true });
-              // An empty workout has nothing to summarise.
-              if (workout.exercises.some((e) => e.sets.some(hasValue))) setSheet("summary");
-              else back();
-            }}
-          >
-            <Icon name="check" /> {t("Fertig", "Done")}
+        {planned ? (
+          <button className="button pink" onClick={() => startPlanned(actions, workout)}>
+            <Icon name="bolt" /> {t("Jetzt starten", "Start now")}
           </button>
+        ) : (
+          !finishedBefore && (
+            <button
+              className="button pink"
+              onClick={() => {
+                actions.updateWorkout(workout.id, { finished: true });
+                // An empty workout has nothing to summarise.
+                if (workout.exercises.some((e) => e.sets.some(hasValue))) setSheet("summary");
+                else back();
+              }}
+            >
+              <Icon name="check" /> {t("Fertig", "Done")}
+            </button>
+          )
         )}
       </div>
       {more && (
