@@ -3,7 +3,7 @@ import type { Muscle } from "../../domain/exercises";
 import { addDays, today, weekStart } from "../../domain/dates";
 import { getExercise } from "../../domain/model";
 import {
-  hasValue,
+  isTraining,
   averageDuration,
   majorMuscles,
   recordsSince,
@@ -48,7 +48,7 @@ export const Stats = () => {
 
   const records30 = recordsSince(data, addDays(today(), -29));
   const duration = averageDuration(data);
-  const totalWorkouts = data.workouts.filter((w) => w.exercises.some((e) => e.sets.some(hasValue))).length;
+  const totalWorkouts = data.workouts.filter((w) => isTraining(data, w)).length;
 
   return (
     <div className="screen">

@@ -13,6 +13,8 @@ import {
   strengthChange,
   weekStreak,
   workoutsPerWeek,
+  trainedDays,
+  cardioDays,
 } from "./stats";
 import { build } from "../test/fixtures";
 
@@ -117,6 +119,21 @@ describe("workouts per week", () => {
       { daysAgo: daysBetween(addDays(monday, -7), today()), exercises: { squat: [[100, 5]] } },
     ]);
     expect(workoutsPerWeek(data)).toEqual({ average: 1.5, weeks: 2 });
+  });
+});
+
+describe("cardio-only days", () => {
+  const data = build([
+    { daysAgo: 1, exercises: { walking: [[null, 1]] } },
+    { daysAgo: 2, exercises: { squat: [[100, 5]], treadmill: [[null, 1]] } },
+  ]);
+
+  it("don't count as training days", () => {
+    expect([...trainedDays(data)]).toEqual([addDays(today(), -2)]);
+  });
+
+  it("are listed separately", () => {
+    expect([...cardioDays(data)]).toEqual([addDays(today(), -1)]);
   });
 });
 

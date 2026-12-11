@@ -193,8 +193,24 @@ export const weeklySetTarget = { strength: [6, 12], hypertrophy: [10, 20], endur
 
 export const majorMuscles = muscles.filter((m) => !minorMuscles.has(m));
 
-export const trainedDays = (data: Data): Set<string> =>
-  new Set(data.workouts.filter((w) => w.exercises.some((e) => e.sets.some(hasValue))).map((w) => w.date));
+/** Whether a workout has any logged set. */
+const logged = (w: Workout): boolean => w.exercises.some((e) => e.sets.some(hasValue));
+
+/**
+ * Whether a workout counts as training: a logged set of anything but cardio.
+ * A walk on a rest day is nice, but it doesn't fill the weekly goal.
+ */
+export const isTraining = (data: Data, w: Workout): boolean =>
+  w.exercises.some((e) => getExercise(data, e.exerciseKey).pattern !== "cardio" && e.sets.some(hasValue));
+
+/** Days with training (cardio-only days don't count). */
+export const trainedDays = (data: Data): Set<string> => new Set(data.workouts.filter((w) => isTraining(data, w)).map((w) => w.date));
+
+/** Days with logged cardio but no training – shown, but not counted. */
+export const cardioDays = (data: Data): Set<string> => {
+  const trained = trainedDays(data);
+  return new Set(data.workouts.filter((w) => logged(w) && !trained.has(w.date)).map((w) => w.date));
+};
 
 /** Training days per week (keyed by Monday). */
 export const daysPerWeek = (days: ReadonlySet<string>): Map<string, number> => {
@@ -349,7 +365,7 @@ export const recentPrs = (data: Data, limit: number): { date: string; exerciseKe
  * over yet – unless it is the only week so far.
  */
 export const workoutsPerWeek = (data: Data, maxWeeks = 12, now: string = today()): { average: number; weeks: number } | null => {
-  const dates = data.workouts.filter((w) => w.exercises.some((e) => e.sets.some(hasValue))).map((w) => w.date);
+  const dates = data.workouts.filter((w) => isTraining(data, w)).map((w) => w.date);
   if (dates.length === 0) return null;
   const first = weekStart(dates.reduce((a, b) => (a < b ? a : b)));
   const current = weekStart(now);

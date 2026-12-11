@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { addDays, today, weekStart } from "../../domain/dates";
 import { getExercise } from "../../domain/model";
 import { computeSuggestions, homePauseKey } from "../../domain/suggestions";
-import { hasValue, majorMuscles, recentPrs, trainedDays, weekStreak } from "../../domain/stats";
+import { cardioDays, hasValue, majorMuscles, recentPrs, trainedDays, weekStreak } from "../../domain/stats";
 import { muscleRecovery } from "../../domain/recovery";
 import { InstallCard } from "../../ui/InstallCard";
 import { SupportCard } from "../../ui/SupportCard";
@@ -34,6 +34,7 @@ export const Home = () => {
   const paused = (data.dismissedUntil.get(homePauseKey) ?? 0) > now;
   const suggestions = useMemo(() => (paused ? [] : computeSuggestions(data).slice(0, 1)), [data, paused]);
   const days = useMemo(() => trainedDays(data), [data]);
+  const cardio = useMemo(() => cardioDays(data), [data]);
   const dayPrs = useMemo(() => recentPrs(data, 30), [data]);
   const goal = data.settings.weeklyGoal;
   const streak = weekStreak(days, goal);
@@ -74,6 +75,12 @@ export const Home = () => {
       ]
         .filter(Boolean)
         .join(" · ");
+    }
+    if (cardio.has(d)) {
+      const entries = data.workouts.filter((x) => x.date === d).flatMap((x) => x.exercises.filter((e) => e.sets.some(hasValue)));
+      const names = [...new Set(entries.map((e) => exerciseName(getExercise(data, e.exerciseKey))))].join(", ");
+      const minutes = Math.round(entries.reduce((n, e) => n + e.sets.reduce((m, s) => m + (s.duration ?? 0), 0), 0) / 60);
+      return [t(`Aktive Erholung – ${names}`, `Active recovery – ${names}`), minutes > 0 && `${minutes} min`].filter(Boolean).join(" · ");
     }
     if (d < today()) return t("Ruhetag", "Rest day");
     if (d === today()) return t("Heute noch kein Training", "No training yet today");
@@ -150,7 +157,7 @@ export const Home = () => {
           {rowDays.map((d) => (
             <button
               key={d}
-              className={`week-dot ${days.has(d) ? "on" : ""} ${d === today() ? "today" : ""} ${stamped(d) ? "stamped" : ""} ${readyDays.has(d) ? "ready" : ""} ${d > weekDays.at(-1)! ? "next-week" : ""} ${selectedDay === d ? "selected" : ""}`}
+              className={`week-dot ${days.has(d) ? "on" : cardio.has(d) ? "cardio" : ""} ${d === today() ? "today" : ""} ${stamped(d) ? "stamped" : ""} ${readyDays.has(d) ? "ready" : ""} ${d > weekDays.at(-1)! ? "next-week" : ""} ${selectedDay === d ? "selected" : ""}`}
               aria-pressed={selectedDay === d}
               aria-label={new Date(`${d}T12:00`).toLocaleDateString(lang, { weekday: "long" })}
               onClick={() => setSelectedDay(selectedDay === d ? null : d)}
