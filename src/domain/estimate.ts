@@ -175,6 +175,8 @@ export const estimateStart = (data: Data, exerciseKey: string, repsWanted?: numb
   const three = (set: TemplateSet) => [set, set, set];
 
   if (target.metric === "cardio") return null;
+  // Stretching is one block of minutes, not three 30 s holds.
+  if (target.pattern === "mobility") return { sets: [{ weight: null, reps: null, duration: 600, distance: null }], basedOn: [] };
   if (target.metric === "time") return { sets: three({ weight: null, reps: null, duration: 30, distance: null }), basedOn: [] };
   if (target.metric === "bodyweight")
     return { sets: three({ weight: null, reps: Math.min(reps, 10), duration: null, distance: null }), basedOn: [] };

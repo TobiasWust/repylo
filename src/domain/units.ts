@@ -20,9 +20,13 @@ export const formatDuration = (seconds: number): string => {
   return `${h > 0 ? `${h}:` : ""}${mm}:${String(s).padStart(2, "0")}`;
 };
 
-/** Parses "1:30", "90" or "1:02:00" into seconds. */
-export const parseDuration = (text: string): number | null => {
+/**
+ * Parses "1:30", "90" or "1:02:00" into seconds. A bare number is seconds
+ * (a 45 s plank), or minutes with `bareMinutes` (a 20 min walk).
+ */
+export const parseDuration = (text: string, bareMinutes = false): number | null => {
   const parts = text.trim().split(":").map(Number);
   if (parts.length === 0 || parts.some((p) => !Number.isFinite(p) || p < 0)) return null;
+  if (parts.length === 1 && bareMinutes) return Math.round(parts[0]! * 60);
   return parts.reduce((total, p) => total * 60 + p, 0);
 };

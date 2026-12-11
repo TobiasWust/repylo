@@ -111,8 +111,12 @@ export const ExerciseBlock = ({
     commit(set, { weight: fromUnit(next, unit) });
   };
   const stepReps = (set: SetEntry, direction: -1 | 1) => commit(set, { reps: Math.max(0, (current(set).reps ?? 0) + direction) });
-  const stepDuration = (set: SetEntry, direction: -1 | 1) =>
-    commit(set, { duration: Math.max(0, (current(set).duration ?? 0) + direction * 5) });
+  // Holds go in 5 s steps, stretching in whole minutes.
+  const durationStep = exercise.pattern === "mobility" ? 60 : 5;
+  const stepDuration = (set: SetEntry, direction: -1 | 1) => {
+    const next = Math.round(((current(set).duration ?? 0) + direction * durationStep) / durationStep) * durationStep;
+    commit(set, { duration: Math.max(0, next) });
+  };
 
   const toggleDone = (set: SetEntry) => {
     const merged = current(set);
@@ -403,13 +407,18 @@ export const ExerciseBlock = ({
             {exercise.metric === "time" && (
               <span className="span2">
                 <Stepper label={t("Zeit", "Time")} onStep={(d) => stepDuration(set, d)}>
-                  <DurationField label={t("Zeit", "Time")} value={set.duration} onCommit={(v) => commit(set, { duration: v })} />
+                  <DurationField
+                    label={t("Zeit", "Time")}
+                    minutes={exercise.pattern === "mobility"}
+                    value={set.duration}
+                    onCommit={(v) => commit(set, { duration: v })}
+                  />
                 </Stepper>
               </span>
             )}
             {exercise.metric === "cardio" && (
               <>
-                <DurationField label={t("Zeit", "Time")} value={set.duration} onCommit={(v) => commit(set, { duration: v })} />
+                <DurationField label={t("Zeit", "Time")} minutes value={set.duration} onCommit={(v) => commit(set, { duration: v })} />
                 <NumberField
                   label="km"
                   value={set.distance == null ? null : set.distance / 1000}

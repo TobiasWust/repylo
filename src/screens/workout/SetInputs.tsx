@@ -5,10 +5,13 @@ export const DurationField = ({
   value,
   onCommit,
   label,
+  minutes = false,
 }: {
   value: number | null;
   onCommit: (v: number | null) => void;
   label: string;
+  /** A bare number means minutes (cardio, stretching), not seconds. */
+  minutes?: boolean;
 }) => {
   const [text, setText] = useState(value == null ? "" : formatDuration(value));
   const focused = useRef(false);
@@ -20,7 +23,7 @@ export const DurationField = ({
       className="num-input wide"
       inputMode="numeric"
       aria-label={label}
-      placeholder="m:ss"
+      placeholder={minutes ? "min" : "m:ss"}
       value={text}
       onFocus={(e) => {
         focused.current = true;
@@ -29,7 +32,7 @@ export const DurationField = ({
       onChange={(e) => setText(e.target.value)}
       onBlur={() => {
         focused.current = false;
-        const parsed = text.trim() === "" ? null : parseDuration(text);
+        const parsed = text.trim() === "" ? null : parseDuration(text, minutes);
         if (parsed === undefined || (text.trim() !== "" && parsed === null)) return setText(value == null ? "" : formatDuration(value));
         if (parsed !== value) onCommit(parsed);
       }}
