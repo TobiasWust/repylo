@@ -17,6 +17,7 @@ Evolu sync relay for repylo.
 /opt/caddy/Caddyfile      one block per public service (HTTPS via Let's Encrypt)
 /opt/caddy/compose.yaml   the shared Caddy, ports 80/443
 /opt/relay/compose.yaml   Evolu relay (container evolu-relay, port 4000)
+/opt/dockge/compose.yaml  Dockge web UI for all stacks in /opt
 /opt/<service>/compose.yaml   any further service
 ```
 
@@ -25,6 +26,14 @@ container/service name. The VM's startup script (instance metadata
 `startup-script`) runs on every boot: it installs Docker if missing, creates
 the network, writes the files above only if they are missing, and runs
 `docker compose up -d` in every `/opt/*/` with a `compose.yaml`.
+
+## Dockge (web UI)
+
+`https://dockge.34-74-6-178.sslip.io`: status, live logs, start/stop and
+editing of every `/opt/<stack>/compose.yaml`, and new stacks. Two logins:
+first Caddy's password (user `tobias`, bcrypt hash in `/opt/caddy/Caddyfile`;
+new hash with `sudo docker run --rm caddy:2 caddy hash-password`), then
+Dockge's own account. Dockge has full control of Docker on the VM.
 
 ## Add a service
 
