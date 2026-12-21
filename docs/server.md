@@ -9,7 +9,26 @@ Evolu sync relay for repylo.
 | VM                   | `server`, zone `us-east1-b`, `e2-micro` (Free Tier), Debian 12, 30 GB standard disk, 1 GB swap |
 | Static IP            | `34.74.6.178` (address resource `server-ip`, region `us-east1`)                                |
 | Firewall             | rule `web`: tcp 80, 443 to VMs tagged `web`                                                    |
-| Relay URL            | `wss://34-74-6-178.sslip.io/` (health: `https://34-74-6-178.sslip.io/health`)                  |
+| DNS                  | Netlify DNS, zone `wust.io`: `A server` and `A *.server` → `34.74.6.178`                       |
+| Relay URL            | `wss://relay.server.wust.io/` (health: `https://relay.server.wust.io/health`)                  |
+| Dockge               | `https://dockge.server.wust.io`                                                                |
+
+The relay URL is set in Netlify (project `repylo`) as `VITE_RELAY_URL` and baked
+into the build: after changing it, trigger a new production deploy.
+
+## DNS
+
+Two A records in the Netlify DNS zone `wust.io` point at the VM:
+
+- `server.wust.io` → `34.74.6.178`
+- `*.server.wust.io` → `34.74.6.178`
+
+So every service gets `<service>.server.wust.io` without a new DNS record. When
+the server moves, change the IP in these two records only.
+
+Fallback addresses that need no DNS: `34-74-6-178.sslip.io` (relay) and
+`dockge.34-74-6-178.sslip.io` still work (both names are listed in the Caddyfile
+blocks). They can go once everything has run on `server.wust.io` for a while.
 
 ## Layout on the VM
 
@@ -29,7 +48,7 @@ the network, writes the files above only if they are missing, and runs
 
 ## Dockge (web UI)
 
-`https://dockge.34-74-6-178.sslip.io`: status, live logs, start/stop and
+`https://dockge.server.wust.io`: status, live logs, start/stop and
 editing of every `/opt/<stack>/compose.yaml`, and new stacks. Two logins:
 first Caddy's password (user `tobias`, bcrypt hash in `/opt/caddy/Caddyfile`;
 new hash with `sudo docker run --rm caddy:2 caddy hash-password`), then
@@ -56,10 +75,10 @@ networks:
 ```
 
 Make it public over HTTPS with a new block in `/opt/caddy/Caddyfile`, a host
-name per service (any `<something>.34-74-6-178.sslip.io` resolves to the VM):
+name per service (any `<something>.server.wust.io` resolves to the VM):
 
 ```
-myapp.34-74-6-178.sslip.io {
+myapp.server.wust.io {
 	reverse_proxy myapp:8080
 }
 ```
@@ -67,6 +86,11 @@ myapp.34-74-6-178.sslip.io {
 ```bash
 cd /opt/caddy && sudo docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
+
+The Caddyfile is bind-mounted as a single file. Editors or `sed -i` that replace
+the file instead of writing into it leave the container on the old version, and
+the reload then logs "config is unchanged". In that case run
+`sudo docker compose restart caddy` (the relay is gone for a few seconds).
 
 ## Limits (stay free)
 
