@@ -1726,6 +1726,27 @@ details[open] {
 .status-pill.error {
   background: var(--pink);
 }
+.sync-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--pink);
+}
+.sync-error p {
+  margin: 0;
+  font-size: 14px;
+}
+.sync-error-code {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  word-break: break-word;
+  opacity: 0.8;
+}
 .qr {
   align-self: center;
   width: min(280px, 80vw);

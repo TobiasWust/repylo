@@ -15,7 +15,7 @@ import { PlanSheet } from "../../ui/PlanSheet";
 import { goalInfo, goalName, goalShort, plural, styleName } from "../../ui/text";
 import { Sticker } from "../../ui/stickers";
 import { ConnectSheet, ShowCodeSheet } from "./DeviceSheets";
-import { SyncStatus } from "./SyncStatus";
+import { SyncErrorDetails, SyncStatus } from "./SyncStatus";
 
 export const Settings = () => {
   const { t, data, actions, lang, exerciseName } = useApp();
@@ -40,6 +40,7 @@ export const Settings = () => {
           <h2 className="card-title">{t("Geräte & Sync", "Devices & sync")}</h2>
           <SyncStatus />
         </div>
+        <SyncErrorDetails />
         <p className="hint">
           {t(
             "Kein Konto nötig. Deine Daten liegen auf deinen Geräten und werden verschlüsselt zwischen ihnen abgeglichen – niemand sonst kann sie lesen.",
