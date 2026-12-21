@@ -1,15 +1,15 @@
 # Server (Google Cloud, Free Tier)
 
-A small always-on Docker host. It runs the Evolu sync relay for repylo and can
-run other small services too.
+A small always-on Docker host for all kinds of small services. Among them the
+Evolu sync relay for repylo.
 
-| What                 | Value                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| Google Cloud project | `repylo-sync-91320`                                                                                  |
-| VM                   | `repylo-relay`, zone `us-east1-b`, `e2-micro` (Free Tier), Debian 12, 30 GB standard disk, 1 GB swap |
-| Static IP            | `34.74.175.175` (address resource `repylo-relay-ip`, region `us-east1`)                              |
-| Firewall             | rule `repylo-relay-web`: tcp 80, 443 to VMs tagged `relay`                                           |
-| Relay URL            | `wss://34-74-175-175.sslip.io/` (health: `https://34-74-175-175.sslip.io/health`)                    |
+| What                 | Value                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| Google Cloud project | `wust-server`                                                                                  |
+| VM                   | `server`, zone `us-east1-b`, `e2-micro` (Free Tier), Debian 12, 30 GB standard disk, 1 GB swap |
+| Static IP            | `34.74.6.178` (address resource `server-ip`, region `us-east1`)                                |
+| Firewall             | rule `web`: tcp 80, 443 to VMs tagged `web`                                                    |
+| Relay URL            | `wss://34-74-6-178.sslip.io/` (health: `https://34-74-6-178.sslip.io/health`)                  |
 
 ## Layout on the VM
 
@@ -29,7 +29,7 @@ the network, writes the files above only if they are missing, and runs
 ## Add a service
 
 ```bash
-gcloud compute ssh repylo-relay --zone us-east1-b --project repylo-sync-91320
+gcloud compute ssh server --zone us-east1-b --project wust-server
 sudo mkdir /opt/myapp && cd /opt/myapp
 sudo nano compose.yaml   # see below
 sudo docker compose up -d
@@ -47,10 +47,10 @@ networks:
 ```
 
 Make it public over HTTPS with a new block in `/opt/caddy/Caddyfile`, a host
-name per service (any `<something>.34-74-175-175.sslip.io` resolves to the VM):
+name per service (any `<something>.34-74-6-178.sslip.io` resolves to the VM):
 
 ```
-myapp.34-74-175-175.sslip.io {
+myapp.34-74-6-178.sslip.io {
 	reverse_proxy myapp:8080
 }
 ```
