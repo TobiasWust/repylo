@@ -37,6 +37,8 @@ blocks). They can go once everything has run on `server.wust.io` for a while.
 /opt/caddy/compose.yaml   the shared Caddy, ports 80/443
 /opt/relay/compose.yaml   Evolu relay (container evolu-relay, port 4000)
 /opt/dockge/compose.yaml  Dockge web UI for all stacks in /opt
+/opt/beszel/compose.yaml  Beszel hub: charts for CPU, RAM, disk, network, per container
+/opt/beszel-agent/compose.yaml  Beszel agent (skipped at boot until KEY/TOKEN are filled in)
 /opt/<service>/compose.yaml   any further service
 ```
 
@@ -53,6 +55,14 @@ editing of every `/opt/<stack>/compose.yaml`, and new stacks. Two logins:
 first Caddy's password (user `tobias`, bcrypt hash in `/opt/caddy/Caddyfile`;
 new hash with `sudo docker run --rm caddy:2 caddy hash-password`), then
 Dockge's own account. Dockge has full control of Docker on the VM.
+
+## Beszel (charts)
+
+`https://beszel.34-74-6-178.sslip.io`, behind the same Caddy password as
+Dockge, then Beszel's own account. The agent talks to the hub through the
+socket `/opt/beszel/beszel_socket/beszel.sock`. To connect it: in Beszel "Add
+system" (host `/beszel_socket/beszel.sock`), copy KEY and TOKEN into
+`/opt/beszel-agent/compose.yaml` (e.g. in Dockge) and deploy that stack.
 
 ## Add a service
 
