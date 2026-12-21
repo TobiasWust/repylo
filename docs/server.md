@@ -64,6 +64,10 @@ socket `/opt/beszel/beszel_socket/beszel.sock`. To connect it: in Beszel "Add
 system" (host `/beszel_socket/beszel.sock`), copy KEY and TOKEN into
 `/opt/beszel-agent/compose.yaml` (e.g. in Dockge) and deploy that stack.
 
+Caddy asks for its password on pages only (`@page not path /api/*`) and strips
+the browser's Basic credentials before proxying: Beszel's API answers 401 to
+them. `/api/*` is protected by Beszel's own login.
+
 ## Add a service
 
 ```bash
