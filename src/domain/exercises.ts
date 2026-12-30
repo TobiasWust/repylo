@@ -28,12 +28,12 @@ export type Muscle = (typeof muscles)[number];
 /** Small muscles get plenty of indirect work; we don't nag about them. */
 export const minorMuscles: ReadonlySet<Muscle> = new Set(["forearms", "lowerBack", "rearDelts", "adductors"]);
 
-export type Equipment = "barbell" | "dumbbell" | "kettlebell" | "machine" | "egym" | "cable" | "bodyweight" | "cardio" | "other";
+export type Equipment = "barbell" | "dumbbell" | "kettlebell" | "machine" | "egym" | "cable" | "band" | "bodyweight" | "cardio" | "other";
 
 /**
  * How a set is measured.
  * - weight: weight × reps
- * - bodyweight: reps, optionally with added weight
+ * - bodyweight: reps, optionally with added weight (bands: reps only)
  * - time: duration only (plank)
  * - cardio: duration, optionally distance
  */
@@ -190,6 +190,22 @@ const defs: Def[] = [
   ["kb_row", "Rudern (Kettlebell)", "Kettlebell Row", "kettlebell", "weight", "pull", ["lats", "upperBack"], ["biceps"], ["db_row"]],
   ["turkish_get_up", "Turkish Get-up", "Turkish Get-Up", "kettlebell", "weight", "core", ["shoulders", "abs"], ["glutes"], ["kb_press"]],
   ["farmers_walk", "Farmer's Walk", "Farmer's Walk", "dumbbell", "weight", "core", ["forearms", "upperBack"], ["abs"], ["shrug"]],
+  // Resistance bands: reps only. Their pull grows with the stretch, so there is no weight to log.
+  ["band_chest_press", "Brustdrücken (Band)", "Band Chest Press", "band", "bodyweight", "push", ["chest"], ["triceps", "shoulders"], ["machine_chest_press", "push_up"]],
+  ["band_row", "Rudern (Band)", "Band Row", "band", "bodyweight", "pull", ["upperBack", "lats"], ["biceps", "rearDelts"], ["cable_row", "machine_row"]],
+  ["band_lat_pulldown", "Latzug (Band)", "Band Lat Pulldown", "band", "bodyweight", "pull", ["lats"], ["biceps", "upperBack"], ["lat_pulldown"]],
+  ["band_shoulder_press", "Schulterdrücken (Band)", "Band Shoulder Press", "band", "bodyweight", "push", ["shoulders"], ["triceps"], ["machine_shoulder_press", "db_shoulder_press"]],
+  ["band_lateral_raise", "Seitheben (Band)", "Band Lateral Raise", "band", "bodyweight", "push", ["shoulders"], [], ["cable_lateral_raise", "lateral_raise"]],
+  ["band_face_pull", "Face Pulls (Band)", "Band Face Pull", "band", "bodyweight", "pull", ["rearDelts"], ["upperBack"], ["face_pull"]],
+  ["band_pull_apart", "Band Pull-Aparts", "Band Pull-Apart", "band", "bodyweight", "pull", ["rearDelts"], ["upperBack"], ["reverse_fly", "band_face_pull"]],
+  ["band_curl", "Bizeps-Curls (Band)", "Band Curl", "band", "bodyweight", "pull", ["biceps"], ["forearms"], ["cable_curl", "db_curl"]],
+  ["band_triceps_pushdown", "Trizepsdrücken (Band)", "Band Triceps Pushdown", "band", "bodyweight", "push", ["triceps"], [], ["triceps_pushdown"]],
+  ["band_overhead_triceps", "Trizeps über Kopf (Band)", "Band Overhead Triceps Extension", "band", "bodyweight", "push", ["triceps"], [], ["overhead_triceps"]],
+  ["band_squat", "Kniebeuge (Band)", "Band Squat", "band", "bodyweight", "legs", ["quads", "glutes"], ["hamstrings"], ["leg_press", "bw_squat"]],
+  ["band_rdl", "Rumänisches Kreuzheben (Band)", "Band Romanian Deadlift", "band", "bodyweight", "legs", ["hamstrings", "glutes"], ["lowerBack"], ["rdl"]],
+  ["band_leg_curl", "Beinbeuger (Band)", "Band Leg Curl", "band", "bodyweight", "legs", ["hamstrings"], [], ["leg_curl_lying", "leg_curl_seated"]],
+  ["band_hip_abduction", "Abduktion (Band)", "Band Hip Abduction", "band", "bodyweight", "legs", ["glutes"], [], ["hip_abduction"]],
+  ["band_pallof_press", "Pallof Press (Band)", "Band Pallof Press", "band", "bodyweight", "core", ["abs"], [], ["pallof_press"]],
   // Full body
   ["power_clean", "Umsetzen (Power Clean)", "Power Clean", "barbell", "weight", "legs", ["glutes", "hamstrings", "upperBack"], ["quads", "shoulders"], ["deadlift", "kb_swing"]],
   ["thruster", "Thruster", "Thruster", "barbell", "weight", "legs", ["quads", "shoulders"], ["glutes", "triceps"], ["front_squat", "overhead_press"]],
@@ -264,6 +280,9 @@ export const builtinExercises: readonly Exercise[] = defs.map(
   }),
 );
 
+/** Logged by reps alone: a band has no fixed weight. Custom band exercises may still track kilos. */
+export const isRepsOnly = (e: Exercise): boolean => e.equipment === "band" && e.metric === "bodyweight";
+
 /** Fallback for sets whose exercise was deleted or not yet synced. */
 export const unknownExercise = (key: string): Exercise => ({
   key,
@@ -285,6 +304,7 @@ export const incrementKg: Record<Equipment, number> = {
   machine: 5,
   egym: 1,
   cable: 2.5,
+  band: 2.5,
   bodyweight: 2.5,
   cardio: 0,
   other: 2.5,
@@ -296,6 +316,7 @@ export const incrementLb: Record<Equipment, number> = {
   machine: 10,
   egym: 2,
   cable: 5,
+  band: 5,
   bodyweight: 5,
   cardio: 0,
   other: 5,

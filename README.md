@@ -14,13 +14,13 @@
 
 ## What it does
 
-repylo is a Progressive Web App for logging strength training – free weights, machines, EGYM circuits, bodyweight and cardio – that acts a bit like a personal coach. Everything is computed on the device from your own history; there is no AI service and no server that sees your workouts.
+repylo is a Progressive Web App for logging strength training – free weights, machines, EGYM circuits, bands, bodyweight and cardio – that acts a bit like a personal coach. Everything is computed on the device from your own history; there is no AI service and no server that sees your workouts.
 
 **Logging**
 
 - Start today's workout or log a past one; copy any earlier workout or a template (split)
-- 140+ exercises with primary/secondary muscles, filterable by equipment and muscle, plus custom exercises
-- Weight × reps, bodyweight (+ added weight), time and distance; −/+ steppers, rest timer, plate calculator
+- 170+ exercises with primary/secondary muscles, filterable by equipment and muscle, plus custom exercises
+- Weight × reps, bodyweight (+ added weight), resistance bands (reps only), time and distance; −/+ steppers, rest timer, plate calculator
 - Starting values for never-done exercises, estimated from your strength on similar exercises
 
 **Coaching**

@@ -24,4 +24,9 @@ describe("exercise alternatives", () => {
     expect(list).not.toContain("rowing_machine");
     expect(list).not.toContain("squat");
   });
+
+  it("offers the band version of machine and cable exercises", () => {
+    expect(keys("cable_row").slice(0, 12)).toContain("band_row");
+    expect(keys("lat_pulldown").slice(0, 12)).toContain("band_lat_pulldown");
+  });
 });

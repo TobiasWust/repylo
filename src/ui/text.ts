@@ -71,6 +71,7 @@ const equipmentNames: Record<Equipment, [string, string]> = {
   machine: ["Maschine", "Machine"],
   egym: ["EGYM", "EGYM"],
   cable: ["Kabelzug", "Cable"],
+  band: ["Band", "Band"],
   bodyweight: ["Körpergewicht", "Bodyweight"],
   cardio: ["Cardio", "Cardio"],
   other: ["Sonstiges", "Other"],

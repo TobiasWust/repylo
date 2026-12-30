@@ -130,6 +130,7 @@ const ruleBaseline = (e: Exercise): number => {
     machine: [70, 35],
     egym: [40, 25],
     cable: [55, 22],
+    band: [0, 0],
     bodyweight: [0, 0],
     cardio: [0, 0],
     other: [40, 20],

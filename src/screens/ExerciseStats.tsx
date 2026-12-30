@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { getExercise, goalFor, type Goal } from "../domain/model";
+import { isRepsOnly } from "../domain/exercises";
 import { repRange, suggestProgression } from "../domain/progression";
 import { bodyWeightAt, exerciseSessions, records } from "../domain/stats";
 import { linkedProgress, relatedExercises } from "../domain/linked";
@@ -250,8 +251,8 @@ export const ExerciseStats = ({ exerciseKey }: { exerciseKey: string }) => {
               </p>
               <p className="hint">
                 {t(
-                  `Ziel ${goalName(goal, lang)}: ${min}–${max} Wdh. Schaffst du in allen Sätzen ${max}, geht das Gewicht hoch.`,
-                  `Goal ${goalName(goal, lang)}: ${min}–${max} reps. Hit ${max} in every set and the weight goes up.`,
+                  `Ziel ${goalName(goal, lang)}: ${min}–${max} Wdh. Schaffst du in allen Sätzen ${max}, ${isRepsOnly(exercise) ? "ist ein stärkeres Band dran" : "geht das Gewicht hoch"}.`,
+                  `Goal ${goalName(goal, lang)}: ${min}–${max} reps. Hit ${max} in every set and ${isRepsOnly(exercise) ? "it's time for a stronger band" : "the weight goes up"}.`,
                 )}
               </p>
             </section>

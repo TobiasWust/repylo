@@ -96,7 +96,9 @@ export const varietyHint = (data: Data, key: string, beforeWorkoutId?: string): 
         m !== movement &&
         !variedMovements.has(m) &&
         e.metric === exercise.metric &&
-        e.equipment !== "egym"
+        e.equipment !== "egym" &&
+        // Bands only for someone already using one here.
+        (e.equipment !== "band" || exercise.equipment === "band")
       );
     })
     .sort((a, b) => score(b.key) - score(a.key) || (usage.get(b.key) ?? 0) - (usage.get(a.key) ?? 0));

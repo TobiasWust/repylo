@@ -31,6 +31,8 @@ export const progressionLabel = (app: App, p: Progression): string => {
   switch (p.kind) {
     case "addWeight":
       return t("Mehr Gewicht", "Add weight");
+    case "strongerBand":
+      return t("Stärkeres Band", "Stronger band");
     case "addReps":
       return t("Mehr Wiederholungen", "More reps");
     case "deload":

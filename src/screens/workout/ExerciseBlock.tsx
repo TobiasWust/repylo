@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { today } from "../../domain/dates";
+import { isRepsOnly } from "../../domain/exercises";
 import {
   getExercise,
   goalFor,
@@ -61,10 +62,11 @@ export const ExerciseBlock = ({
   const { startRest, celebrate, confirm, toast } = useFeedback();
   const exercise = getExercise(data, entry.exerciseKey);
   const unit = data.settings.unit;
+  const repsOnly = isRepsOnly(exercise);
   const progression = suggestProgression(data, entry.exerciseKey, workout.id);
   const feedback = setFeedback(data, workout.id, entry.exerciseKey, entry.sets);
   const estimate = progression ? null : estimateStart(data, entry.exerciseKey);
-  const [showNote, setShowNote] = useState(!!entry.note);
+  const [showNote, setShowNote] = useState(!!entry.note || repsOnly);
   const [menu, setMenu] = useState(false);
   const [showTips, setShowTips] = useState(false);
   const [replacing, setReplacing] = useState(false);
@@ -286,6 +288,7 @@ export const ExerciseBlock = ({
           <small>
             {t("Letztes Mal", "Last time")} ({formatDate(progression.last.date, lang)}):{" "}
             <strong>{describeSets(app, progression.last.sets, exercise.metric)}</strong>
+            {repsOnly && progression.last.note && ` · ${progression.last.note}`}
           </small>
           {progression.kind !== "repeat" && !alreadyApplied && (
             <button className="suggest-chip" onClick={applyProgression}>
@@ -355,8 +358,8 @@ export const ExerciseBlock = ({
           <span>#</span>
           {(exercise.metric === "weight" || exercise.metric === "bodyweight") && (
             <>
-              <span>{t("Wdh.", "Reps")}</span>
-              <span>{weightLabel}</span>
+              <span className={repsOnly ? "span2" : undefined}>{t("Wdh.", "Reps")}</span>
+              {!repsOnly && <span>{weightLabel}</span>}
             </>
           )}
           {exercise.metric === "time" && <span className="span2">{t("Zeit", "Time")}</span>}
@@ -385,23 +388,27 @@ export const ExerciseBlock = ({
             <span className="set-index">{i + 1}</span>
             {(exercise.metric === "weight" || exercise.metric === "bodyweight") && (
               <>
-                <Stepper label={t("Wiederholungen", "Reps")} onStep={(d) => stepReps(set, d)}>
-                  <NumberField
-                    label={t("Wiederholungen", "Reps")}
-                    value={set.reps}
-                    decimals={false}
-                    placeholder="–"
-                    onCommit={(v) => commit(set, { reps: v })}
-                  />
-                </Stepper>
-                <Stepper label={weightLabel} onStep={(d) => stepWeight(set, d)}>
-                  <NumberField
-                    label={weightLabel}
-                    value={set.weight == null ? null : Math.round(toUnit(set.weight, unit) * 100) / 100}
-                    placeholder={exercise.metric === "bodyweight" ? "0" : "–"}
-                    onCommit={(v) => commit(set, { weight: v == null ? null : fromUnit(v, unit) })}
-                  />
-                </Stepper>
+                <span className={repsOnly ? "span2" : undefined}>
+                  <Stepper label={t("Wiederholungen", "Reps")} onStep={(d) => stepReps(set, d)}>
+                    <NumberField
+                      label={t("Wiederholungen", "Reps")}
+                      value={set.reps}
+                      decimals={false}
+                      placeholder="–"
+                      onCommit={(v) => commit(set, { reps: v })}
+                    />
+                  </Stepper>
+                </span>
+                {!repsOnly && (
+                  <Stepper label={weightLabel} onStep={(d) => stepWeight(set, d)}>
+                    <NumberField
+                      label={weightLabel}
+                      value={set.weight == null ? null : Math.round(toUnit(set.weight, unit) * 100) / 100}
+                      placeholder={exercise.metric === "bodyweight" ? "0" : "–"}
+                      onCommit={(v) => commit(set, { weight: v == null ? null : fromUnit(v, unit) })}
+                    />
+                  </Stepper>
+                )}
               </>
             )}
             {exercise.metric === "time" && (
@@ -469,7 +476,11 @@ export const ExerciseBlock = ({
         <textarea
           className="text-input note"
           defaultValue={entry.note ?? ""}
-          placeholder={t("Notiz zur Übung (z. B. Sitzhöhe 4)", "Exercise note (e.g. seat height 4)")}
+          placeholder={
+            repsOnly
+              ? t("Welches Band? (z. B. rot, doppelt)", "Which band? (e.g. red, doubled)")
+              : t("Notiz zur Übung (z. B. Sitzhöhe 4)", "Exercise note (e.g. seat height 4)")
+          }
           onBlur={(e) => e.target.value !== (entry.note ?? "") && actions.updateExerciseNote(entry.id, e.target.value)}
         />
       )}

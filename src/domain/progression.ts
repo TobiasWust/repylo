@@ -18,9 +18,12 @@
  *    in a row, or when the last two sessions stayed below the rep range in
  *    every set — the weight is too heavy for now.
  *
+ * Resistance bands follow the same steps, with a stronger band instead of
+ * more weight.
+ *
  * Everything runs locally from the user's own history.
  */
-import { incrementKg, incrementLb } from "./exercises";
+import { incrementKg, incrementLb, isRepsOnly } from "./exercises";
 import { getExercise, goalFor, type Data, type Goal, type TemplateSet } from "./model";
 import { exerciseSessions, type Session } from "./stats";
 import { fromUnit, toUnit } from "./units";
@@ -34,7 +37,7 @@ export const repRange: Record<Goal, readonly [number, number]> = {
   endurance: [15, 20],
 };
 
-export type ProgressionKind = "addWeight" | "addReps" | "repeat" | "deload" | "addTime" | "comeback";
+export type ProgressionKind = "addWeight" | "addReps" | "repeat" | "deload" | "addTime" | "comeback" | "strongerBand";
 
 export interface Progression {
   readonly kind: ProgressionKind;
@@ -113,12 +116,17 @@ export const suggestProgression = (data: Data, exerciseKey: string, beforeWorkou
     return { kind: "deload", last, sets: last.sets.map((s) => ({ ...copy(s), weight, reps: Math.round((min + max) / 2) })) };
   }
 
+  const reserve = repsInReserve(last.effort);
+  // Bands have no kilos to add: at the top of the range, take a stronger one
+  // and start again at the bottom.
+  if (isRepsOnly(exercise) && last.sets.every((s) => (s.reps ?? 0) + Math.max(0, reserve) >= max))
+    return { kind: "strongerBand", last, sets: last.sets.map((s) => ({ ...copy(s), weight: null, reps: min })) };
+
   // Bodyweight only and far past the rep range (e.g. 50 calf raises): there's
   // no sensible next weight to suggest from here – the coach tip says to load
   // it instead, so just repeat.
   if (top === 0 && last.sets.every((s) => (s.reps ?? 0) > max + 8)) return { kind: "repeat", last, sets: last.sets.map(copy) };
 
-  const reserve = repsInReserve(last.effort);
   const topSets = last.sets.filter((s) => (s.weight ?? 0) >= top);
   const allAtMax = topSets.length > 0 && topSets.every((s) => (s.reps ?? 0) + Math.max(0, reserve) >= max);
   if (allAtMax) {

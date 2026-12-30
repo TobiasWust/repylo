@@ -56,6 +56,8 @@ export const setFeedback = (data: Data, workoutId: string, exerciseKey: string, 
   if (weight > previousWeight + 0.01) return { kind: "heavier", delta: weight - previousWeight, next };
   if (weight < previousWeight - 0.01) return { kind: "lighter", delta: previousWeight - weight, next };
   if (amount > previousAmount) return { kind: "moreReps", delta: amount - previousAmount, next };
+  // Fewer reps are the plan when it was time for a stronger band.
+  if (amount < previousAmount && progression?.kind === "strongerBand") return null;
   if (amount < previousAmount) return { kind: "fewerReps", delta: previousAmount - amount, next };
   return { kind: "same", delta: 0, next };
 };

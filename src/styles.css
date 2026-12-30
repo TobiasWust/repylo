@@ -1036,6 +1036,9 @@ button.week-dot {
   align-items: center;
   gap: 6px;
 }
+.set-row > span {
+  min-width: 0;
+}
 .set-header {
   font-size: 12px;
   font-weight: 700;

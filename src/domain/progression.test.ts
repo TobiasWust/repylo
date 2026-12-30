@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nextWeight, suggestProgression } from "./progression";
+import { setFeedback } from "./coach";
+import type { SetEntry } from "./model";
 import { build } from "../test/fixtures";
 
 describe("progression (double progression)", () => {
@@ -141,5 +143,38 @@ describe("progression by how it felt", () => {
 
   it("adds one rep when it felt right or wasn't rated", () => {
     expect(suggestProgression(session(9, 2), "egym_adductor")!.sets[0]).toMatchObject({ weight: 50, reps: 10 });
+  });
+});
+
+describe("resistance bands", () => {
+  const session = (reps: number, extra = {}) =>
+    build([
+      {
+        daysAgo: 2,
+        exercises: {
+          band_row: [
+            [null, reps],
+            [null, reps],
+            [null, reps],
+          ],
+        },
+        ...extra,
+      },
+    ]);
+
+  it("adds reps first, then asks for a stronger band instead of kilos", () => {
+    expect(suggestProgression(session(10), "band_row")).toMatchObject({ kind: "addReps", sets: [{ weight: null, reps: 11 }, {}, {}] });
+    expect(suggestProgression(session(12), "band_row")).toMatchObject({ kind: "strongerBand", sets: [{ weight: null, reps: 8 }, {}, {}] });
+  });
+
+  it("still asks for a stronger band far past the range, and earlier when it felt easy", () => {
+    expect(suggestProgression(session(30), "band_row")!.kind).toBe("strongerBand");
+    expect(suggestProgression(session(10, { effort: { band_row: 1 } }), "band_row")!.kind).toBe("strongerBand");
+  });
+
+  it("doesn't scold fewer reps on the stronger band", () => {
+    const today = [{ id: "x", weight: null, reps: 8, duration: null, distance: null, done: true }] as unknown as SetEntry[];
+    expect(setFeedback(session(12), "none", "band_row", today)).toBeNull();
+    expect(setFeedback(session(10), "none", "band_row", today)!.kind).toBe("fewerReps");
   });
 });

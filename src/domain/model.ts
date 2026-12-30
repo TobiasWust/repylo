@@ -245,7 +245,7 @@ export const buildData = (rows: Rows): Data => {
       name: { de: r.name, en: r.name },
       equipment: oneOf<Equipment>(
         r.equipment,
-        ["barbell", "dumbbell", "kettlebell", "machine", "egym", "cable", "bodyweight", "cardio", "other"],
+        ["barbell", "dumbbell", "kettlebell", "machine", "egym", "cable", "band", "bodyweight", "cardio", "other"],
         "other",
       ),
       metric: oneOf<Metric>(r.metric, ["weight", "bodyweight", "time", "cardio"], "weight"),

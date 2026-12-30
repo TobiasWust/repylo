@@ -12,7 +12,18 @@ type EquipmentFilter = "all" | "recent" | Equipment;
 /** Muscle row, combinable with the equipment row. */
 type MuscleFilter = "all" | Muscle;
 
-const equipmentOrder: Equipment[] = ["machine", "egym", "cable", "barbell", "dumbbell", "kettlebell", "bodyweight", "cardio", "other"];
+const equipmentOrder: Equipment[] = [
+  "machine",
+  "egym",
+  "cable",
+  "barbell",
+  "dumbbell",
+  "kettlebell",
+  "band",
+  "bodyweight",
+  "cardio",
+  "other",
+];
 
 const CustomExerciseForm = ({ onCreated, onCancel }: { onCreated: (key: string) => void; onCancel: () => void }) => {
   const { t, lang, actions } = useApp();
@@ -23,7 +34,18 @@ const CustomExerciseForm = ({ onCreated, onCancel }: { onCreated: (key: string) 
   const [primary, setPrimary] = useState<Muscle[]>([]);
   const [secondary, setSecondary] = useState<Muscle[]>([]);
   const toggle = (list: Muscle[], m: Muscle) => (list.includes(m) ? list.filter((x) => x !== m) : [...list, m]);
-  const equipments: Equipment[] = ["machine", "egym", "barbell", "dumbbell", "kettlebell", "cable", "bodyweight", "cardio", "other"];
+  const equipments: Equipment[] = [
+    "machine",
+    "egym",
+    "barbell",
+    "dumbbell",
+    "kettlebell",
+    "cable",
+    "band",
+    "bodyweight",
+    "cardio",
+    "other",
+  ];
 
   return (
     <div className="form">
@@ -39,7 +61,15 @@ const CustomExerciseForm = ({ onCreated, onCancel }: { onCreated: (key: string) 
       </label>
       <label>
         {t("Gerät", "Equipment")}
-        <select className="text-input" value={equipment} onChange={(e) => setEquipment(e.target.value as Equipment)}>
+        <select
+          className="text-input"
+          value={equipment}
+          onChange={(e) => {
+            setEquipment(e.target.value as Equipment);
+            // A band has no fixed weight: count reps.
+            if (e.target.value === "band") setMetric("bodyweight");
+          }}
+        >
           {equipments.map((x) => (
             <option key={x} value={x}>
               {equipmentName(x, lang)}
