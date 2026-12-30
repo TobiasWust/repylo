@@ -127,4 +127,10 @@ export const monthName = (month: string, lang: Language) => parseDay(`${month}-1
 
 /** Name of a kind of equipment (see domain/switch). */
 export const styleName = (style: Style, t: (de: string, en: string) => string): string =>
-  style === "egym" ? "EGYM" : style === "machines" ? t("Maschinen", "Machines") : t("Freie Gewichte", "Free weights");
+  style === "egym"
+    ? "EGYM"
+    : style === "machines"
+      ? t("Maschinen", "Machines")
+      : style === "bands"
+        ? t("Bänder", "Bands")
+        : t("Freie Gewichte", "Free weights");

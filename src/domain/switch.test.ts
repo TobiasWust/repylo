@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { estimateStart } from "./estimate";
-import { counterpart, switchTemplate } from "./switch";
+import { counterpart, planSwaps, switchTemplate } from "./switch";
 import { build } from "../test/fixtures";
 
 describe("switching equipment", () => {
@@ -60,5 +60,35 @@ describe("switching equipment", () => {
     // To free weights: converted and 15 % lighter.
     expect(estimateStart(history, "bench_press", 13)!.sets[0]!.weight).toBe(30);
     expect(estimateStart(history, "db_bench_press", 13)!.sets[0]!.weight).toBe(12);
+  });
+
+  it("moves a workout to bands without doubling an exercise, and leaves bodyweight work alone", () => {
+    const keys = ["bench_press", "db_bench_press", "face_pull", "reverse_fly", "egym_leg_press", "push_up", "pull_up", "pec_deck"];
+    expect(planSwaps(data, keys, "bands")).toEqual([
+      "band_chest_press",
+      null,
+      "band_face_pull",
+      "band_pull_apart",
+      "band_squat",
+      null,
+      "band_lat_pulldown",
+      null,
+    ]);
+    // Already in the workout: not added a second time.
+    expect(planSwaps(data, ["cable_row"], "bands", ["band_row"])).toEqual([null]);
+  });
+
+  it("takes the closest band movement, but never sends EGYM to a machine instead", () => {
+    expect(counterpart(data, "hammer_curl", "bands")).toBe("band_curl");
+    expect(counterpart(data, "lunge", "bands")).toBe("band_squat");
+    expect(counterpart(data, "egym_butterfly", "bands")).toBeNull();
+  });
+
+  it("goes back from bands to loaded exercises", () => {
+    expect(counterpart(data, "band_chest_press", "free")).toBe("bench_press");
+    expect(counterpart(data, "band_row", "machines")).toBe("cable_row");
+    expect(counterpart(data, "band_row", "egym")).toBe("egym_seated_row");
+    // Like the lat pulldown: not swapped for pull-ups.
+    expect(counterpart(data, "band_lat_pulldown", "free")).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { parseDay, today } from "../../domain/dates";
-import type { WorkoutExercise } from "../../domain/model";
+import { getExercise, type WorkoutExercise } from "../../domain/model";
 import { hasValue, isPlanned, looksUnchecked, workoutTimes } from "../../domain/stats";
 import { Icon } from "../../ui/components";
 import { useApp } from "../../ui/context";
@@ -8,7 +8,7 @@ import { useFeedback } from "../../ui/feedback";
 import { ExercisePicker } from "../../ui/ExercisePicker";
 import { formatDate, formatTimes, styleName } from "../../ui/text";
 import { initialSets, startPlanned } from "../../ui/workoutOps";
-import { counterpart } from "../../domain/switch";
+import { needsGym, planSwaps } from "../../domain/switch";
 import { optimizedOrder } from "../../domain/order";
 import { StyleSheet } from "../../ui/StyleSheet";
 import { DatePill } from "../../ui/DateField";
@@ -100,6 +100,8 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
   const betterOrder = optimizedOrder(data, workout.exercises);
   const done = workout.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0);
   const total = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
+  const started = workout.exercises.filter((e) => e.sets.some((s) => s.done));
+  const unstarted = workout.exercises.filter((e) => !started.includes(e));
   const exclude = new Set(workout.exercises.map((e) => e.exerciseKey));
   const completed = workout.exercises.filter(finished);
   // The order you train in: finished exercises came first, then the list as shown.
@@ -359,22 +361,32 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
       {sheet === "switch" && (
         <StyleSheet
           title={t("Geräte umstellen", "Switch equipment")}
-          keys={workout.exercises.filter((e) => !e.sets.some((s) => s.done)).map((e) => e.exerciseKey)}
+          keys={unstarted.map((e) => e.exerciseKey)}
+          kept={started.map((e) => e.exerciseKey)}
           hint={t(
-            "Tauscht die noch nicht begonnenen Übungen gegen die gleiche Bewegung an anderen Geräten. Der Fortschritt bleibt verknüpft.",
-            "Swaps exercises you haven't started for the same movement on other equipment. Progress stays linked.",
+            "Tauscht die noch nicht begonnenen Übungen gegen die gleiche Bewegung an anderen Geräten. Der Fortschritt bleibt verknüpft – außer bei Bändern, die haben keine kg.",
+            "Swaps exercises you haven't started for the same movement on other equipment. Progress stays linked – except for bands, which have no weight.",
           )}
           onClose={() => setSheet(null)}
           onPick={(style) => {
             // In place, with estimated weights; exercises with done sets stay.
-            let swapped = 0;
-            for (const e of workout.exercises) {
-              const to = counterpart(data, e.exerciseKey, style);
-              if (!to || e.sets.some((s) => s.done)) continue;
-              actions.replaceExercise(workout, e.id, to, initialSets(data, to, workout.id));
-              swapped++;
-            }
-            toast(t(`${swapped} Übungen auf ${styleName(style, t)} umgestellt`, `Switched ${swapped} exercises to ${styleName(style, t)}`));
+            const swaps = planSwaps(
+              data,
+              unstarted.map((e) => e.exerciseKey),
+              style,
+              started.map((e) => e.exerciseKey),
+            );
+            unstarted.forEach((e, i) => {
+              const to = swaps[i];
+              if (to) actions.replaceExercise(workout, e.id, to, initialSets(data, to, workout.id));
+            });
+            const swapped = swaps.filter(Boolean).length;
+            // On a day with only a band, say what still needs the gym.
+            const left = style === "bands" ? unstarted.filter((e, i) => !swaps[i] && needsGym(getExercise(data, e.exerciseKey))).length : 0;
+            toast(
+              t(`${swapped} Übungen auf ${styleName(style, t)} umgestellt`, `Switched ${swapped} exercises to ${styleName(style, t)}`) +
+                (left > 0 ? t(` – ${left} ohne passende Bandübung bleiben`, ` – ${left} without a band version stay`) : ""),
+            );
             setSheet(null);
             setMore(false);
           }}
