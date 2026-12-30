@@ -8,7 +8,7 @@ import { useFeedback } from "../../ui/feedback";
 import { ExercisePicker } from "../../ui/ExercisePicker";
 import { formatDate, formatTimes, styleName } from "../../ui/text";
 import { initialSets, switchedSets, startPlanned } from "../../ui/workoutOps";
-import { needsGym, planSwaps } from "../../domain/switch";
+import { needsSwap, planSwaps } from "../../domain/switch";
 import { optimizedOrder } from "../../domain/order";
 import { StyleSheet } from "../../ui/StyleSheet";
 import { DatePill } from "../../ui/DateField";
@@ -364,8 +364,8 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
           keys={unstarted.map((e) => e.exerciseKey)}
           kept={started.map((e) => e.exerciseKey)}
           hint={t(
-            "Tauscht die noch nicht begonnenen Übungen gegen die gleiche Bewegung an anderen Geräten. Der Fortschritt bleibt verknüpft – außer bei Bändern, die haben keine kg.",
-            "Swaps exercises you haven't started for the same movement on other equipment. Progress stays linked – except for bands, which have no weight.",
+            "Tauscht die noch nicht begonnenen Übungen gegen die gleiche Bewegung an anderen Geräten. Der Fortschritt bleibt verknüpft – außer bei Bändern und Körpergewicht, da gibt es keine kg.",
+            "Swaps exercises you haven't started for the same movement on other equipment. Progress stays linked – except for bands and bodyweight, which have no weight.",
           )}
           onClose={() => setSheet(null)}
           onPick={(style) => {
@@ -381,11 +381,14 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
               if (to) actions.replaceExercise(workout, e.id, to, switchedSets(data, to, e.sets, workout.id));
             });
             const swapped = swaps.filter(Boolean).length;
-            // On a day with only a band, say what still needs the gym.
-            const left = style === "bands" ? unstarted.filter((e, i) => !swaps[i] && needsGym(getExercise(data, e.exerciseKey))).length : 0;
+            // On a day without a gym, say what still needs one.
+            const left =
+              style === "bands" || style === "bodyweight"
+                ? unstarted.filter((e, i) => !swaps[i] && needsSwap(getExercise(data, e.exerciseKey), style)).length
+                : 0;
             toast(
               t(`${swapped} Übungen auf ${styleName(style, t)} umgestellt`, `Switched ${swapped} exercises to ${styleName(style, t)}`) +
-                (left > 0 ? t(` – ${left} ohne passende Bandübung bleiben`, ` – ${left} without a band version stay`) : ""),
+                (left > 0 ? t(` – ${left} ohne passende Übung bleiben`, ` – ${left} without a match stay`) : ""),
             );
             setSheet(null);
             setMore(false);

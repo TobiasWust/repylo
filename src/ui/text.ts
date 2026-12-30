@@ -133,4 +133,6 @@ export const styleName = (style: Style, t: (de: string, en: string) => string): 
       ? t("Maschinen", "Machines")
       : style === "bands"
         ? t("Bänder", "Bands")
-        : t("Freie Gewichte", "Free weights");
+        : style === "bodyweight"
+          ? t("Körpergewicht", "Bodyweight")
+          : t("Freie Gewichte", "Free weights");

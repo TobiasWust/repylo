@@ -19,7 +19,7 @@ repylo is a Progressive Web App for logging strength training – free weights, 
 **Logging**
 
 - Start today's workout or log a past one; copy any earlier workout or a template (split)
-- 190+ exercises with primary/secondary muscles, filterable by equipment and muscle, plus custom exercises
+- 200+ exercises with primary/secondary muscles, filterable by equipment and muscle, plus custom exercises
 - Weight × reps, bodyweight (+ added weight), resistance bands (reps only), time and distance; −/+ steppers, rest timer, plate calculator
 - Starting values for never-done exercises, estimated from your strength on similar exercises
 
@@ -32,7 +32,7 @@ repylo is a Progressive Web App for logging strength training – free weights, 
 - Asks about workouts closed right away with nothing ticked off, so they don't skew the stats unnoticed
 - Readiness check (sleep, energy) that lightens suggestions on a bad day
 - Plan assistant: split or circuit for 2–6 days a week, at the gym, on EGYM machines or at home
-- Switch equipment in any direction – EGYM, machines, free weights, resistance bands: swap the exercises of a running workout or copy a template, with starting weights from the same movement on your previous equipment
+- Switch equipment in any direction – EGYM, machines, free weights, resistance bands, bodyweight: swap the exercises of a running workout or copy a template, with starting weights from the same movement on your previous equipment
 - Linked progress: exercises that replace each other (same movement, e.g. EGYM and a gym's biceps machine) can be shown as one chart in percent
 - Technique tips for the most common exercises
 

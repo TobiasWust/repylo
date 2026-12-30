@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { builtinExercises } from "./exercises";
 import { estimateStart } from "./estimate";
-import { counterpart, needsGym, planSwaps, switchTemplate } from "./switch";
+import { counterpart, needsSwap, planSwaps, switchTemplate } from "./switch";
 import { build } from "../test/fixtures";
 
 describe("switching equipment", () => {
@@ -130,7 +130,30 @@ describe("switching equipment", () => {
   });
 
   it("only leaves grip work, carries and get-ups without a band version", () => {
-    const left = builtinExercises.filter((e) => needsGym(e) && !counterpart(data, e.key, "bands")).map((e) => e.key);
+    const left = builtinExercises.filter((e) => needsSwap(e, "bands") && !counterpart(data, e.key, "bands")).map((e) => e.key);
+    expect(left).toEqual(["reverse_curl", "wrist_curl", "turkish_get_up", "farmers_walk"]);
+  });
+
+  it("moves a day to bodyweight, from machines or from a torn band, without needing a bar", () => {
+    const bodyweight = ["decline_push_up", "pike_push_up", "prone_pulldown", "towel_curl", "wide_push_up", "snow_angel", "diamond_push_up"];
+    const machines = [
+      "incline_machine_press",
+      "lateral_raise",
+      "lat_pulldown",
+      "preacher_curl",
+      "pec_deck",
+      "reverse_fly",
+      "triceps_machine",
+    ];
+    expect(planSwaps(data, machines, "bodyweight")).toEqual(bodyweight);
+    const bands = planSwaps(data, machines, "bands") as string[];
+    expect(planSwaps(data, bands, "bodyweight")).toEqual(bodyweight);
+    expect(planSwaps(data, ["push_up", "plank", "walking"], "bodyweight")).toEqual([null, null, null]);
+    expect(counterpart(data, "pull_up", "bodyweight")).toBe("prone_pulldown");
+  });
+
+  it("only leaves grip work, carries and get-ups without a bodyweight version", () => {
+    const left = builtinExercises.filter((e) => needsSwap(e, "bodyweight") && !counterpart(data, e.key, "bodyweight")).map((e) => e.key);
     expect(left).toEqual(["reverse_curl", "wrist_curl", "turkish_get_up", "farmers_walk"]);
   });
 });

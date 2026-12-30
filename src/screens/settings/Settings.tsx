@@ -340,8 +340,8 @@ export const Settings = () => {
           title={t(`„${switchingTemplate.name}“ umstellen`, `Switch “${switchingTemplate.name}”`)}
           keys={switchingTemplate.items.map((x) => x.exerciseKey)}
           hint={t(
-            "Legt eine Kopie der Vorlage mit der gleichen Bewegung an anderen Geräten an. Die Startgewichte werden geschätzt, der Fortschritt bleibt verknüpft – außer bei Bändern, die haben keine kg.",
-            "Makes a copy of the template with the same movements on other equipment. Starting weights are estimated, progress stays linked – except for bands, which have no weight.",
+            "Legt eine Kopie der Vorlage mit der gleichen Bewegung an anderen Geräten an. Die Startgewichte werden geschätzt, der Fortschritt bleibt verknüpft – außer bei Bändern und Körpergewicht, da gibt es keine kg.",
+            "Makes a copy of the template with the same movements on other equipment. Starting weights are estimated, progress stays linked – except for bands and bodyweight, which have no weight.",
           )}
           onClose={() => setSwitching(null)}
           onPick={(style) => {
