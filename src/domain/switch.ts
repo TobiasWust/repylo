@@ -26,14 +26,17 @@ export const styleOf = (e: Exercise): Style | null =>
 /** The closest band movement where there's no band version of the same one. */
 const bandStandIn: Partial<Record<Movement, Movement>> = {
   inclinePress: "flatPress",
+  dip: "flatPress",
   pullover: "verticalPull",
   inclineCurl: "curl",
   preacherCurl: "curl",
   hammerCurl: "curl",
+  tricepsPress: "tricepsPushdown",
   lyingExtension: "tricepsOverhead",
   lunge: "squat",
   kneeExtension: "squat",
-  kickback: "abduction",
+  kickback: "hipThrust",
+  seatedCalfRaise: "calfRaise",
 };
 
 /** Bodyweight work goes with bands as it is, unless it needs a bar to hang from. */
@@ -72,6 +75,9 @@ export const counterpart = (data: Data, key: string, style: Style, taken: Readon
   const movement = movementOf(key);
   if (!movement) return null;
   const usage = usageCounts(data);
+  // To and from bands, the listed variant is the closest match (pull-aparts for the reverse fly).
+  const pairs = (e: Exercise) =>
+    Number((style === "bands" && e.variants.includes(key)) || (from === "bands" && exercise.variants.includes(e.key)));
   const candidates = (wanted: Style, wantedMovement: Movement = movement) =>
     [...data.exercises.values()]
       .filter(
@@ -80,7 +86,8 @@ export const counterpart = (data: Data, key: string, style: Style, taken: Readon
           styleOf(e) === wanted &&
           movementOf(e.key) === wantedMovement &&
           !(wanted === "bands" && taken.has(e.key)) &&
-          e.primary[0] === exercise.primary[0] &&
+          // A sumo deadlift leads with the glutes, but the band deadlift still fits.
+          (e.primary[0] === exercise.primary[0] || (wanted === "bands" && e.primary.some((m) => exercise.primary.includes(m)))) &&
           e.metric !== "cardio" &&
           e.metric !== "time" &&
           // A loaded exercise isn't swapped for a bodyweight one (pull-ups,
@@ -89,7 +96,10 @@ export const counterpart = (data: Data, key: string, style: Style, taken: Readon
           (wanted === "bands" || e.metric === "weight" || (exercise.metric !== "weight" && from !== "bands")),
       )
       .sort(
-        (a, b) => (usage.get(b.key) ?? 0) - (usage.get(a.key) ?? 0) || (libraryRank.get(a.key) ?? 999) - (libraryRank.get(b.key) ?? 999),
+        (a, b) =>
+          pairs(b) - pairs(a) ||
+          (usage.get(b.key) ?? 0) - (usage.get(a.key) ?? 0) ||
+          (libraryRank.get(a.key) ?? 999) - (libraryRank.get(b.key) ?? 999),
       );
   const direct = candidates(style)[0]?.key;
   if (direct) return direct;

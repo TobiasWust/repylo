@@ -922,6 +922,8 @@ button.week-dot {
   align-items: center;
   gap: 12px;
   width: 100%;
+  /* Long names shorten instead of pushing the set count off the card. */
+  min-width: 0;
   text-align: left;
 }
 .exercise-row strong {

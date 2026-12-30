@@ -19,7 +19,7 @@ repylo is a Progressive Web App for logging strength training – free weights, 
 **Logging**
 
 - Start today's workout or log a past one; copy any earlier workout or a template (split)
-- 170+ exercises with primary/secondary muscles, filterable by equipment and muscle, plus custom exercises
+- 190+ exercises with primary/secondary muscles, filterable by equipment and muscle, plus custom exercises
 - Weight × reps, bodyweight (+ added weight), resistance bands (reps only), time and distance; −/+ steppers, rest timer, plate calculator
 - Starting values for never-done exercises, estimated from your strength on similar exercises
 

@@ -58,6 +58,23 @@ export const templateItems = (data: Data, template: Template, workoutId?: string
         : withEstimate(data, item),
   }));
 
+/**
+ * Sets for an exercise that takes another's place when switching equipment:
+ * what was done last time, or else as many sets and reps as were planned.
+ */
+export const switchedSets = (
+  data: Data,
+  exerciseKey: string,
+  planned: readonly TemplateSet[],
+  workoutId?: string,
+): readonly TemplateSet[] =>
+  exerciseSessions(data, exerciseKey, workoutId).length > 0 || planned.length === 0 || planned.some((s) => !s.reps)
+    ? initialSets(data, exerciseKey, workoutId)
+    : withEstimate(data, {
+        exerciseKey,
+        sets: planned.map((s) => ({ weight: null, reps: s.reps, duration: null, distance: null })),
+      });
+
 /** Keeps a template's sets and reps but fills in an estimated weight where none is set. */
 const withEstimate = (data: Data, item: TemplateItem): readonly TemplateSet[] => {
   // Estimated for the template's own reps, so 13 reps get a lighter weight than 10.

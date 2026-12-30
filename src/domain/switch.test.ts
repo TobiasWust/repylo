@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { builtinExercises } from "./exercises";
 import { estimateStart } from "./estimate";
-import { counterpart, planSwaps, switchTemplate } from "./switch";
+import { counterpart, needsGym, planSwaps, switchTemplate } from "./switch";
 import { build } from "../test/fixtures";
 
 describe("switching equipment", () => {
@@ -83,17 +84,17 @@ describe("switching equipment", () => {
       null,
       "band_lat_pulldown",
       "band_fly",
-      null,
+      "band_calf_raise",
     ]);
     // Already in the workout: not added a second time.
     expect(planSwaps(data, ["cable_row"], "bands", ["band_row"])).toEqual([null]);
   });
 
   it("takes the closest band movement, but never sends EGYM to a machine instead", () => {
-    expect(counterpart(data, "hammer_curl", "bands")).toBe("band_curl");
-    expect(counterpart(data, "lunge", "bands")).toBe("band_squat");
+    expect(counterpart(data, "preacher_curl", "bands")).toBe("band_curl");
+    expect(counterpart(data, "calf_raise_seated", "bands")).toBe("band_calf_raise");
     expect(counterpart(data, "egym_butterfly", "bands")).toBe("band_fly");
-    expect(counterpart(data, "egym_adductor", "bands")).toBeNull();
+    expect(counterpart(data, "egym_adductor", "bands")).toBe("band_hip_adduction");
   });
 
   it("goes back from bands to loaded exercises", () => {
@@ -103,5 +104,33 @@ describe("switching equipment", () => {
     expect(counterpart(data, "band_row", "egym")).toBe("egym_seated_row");
     // Like the lat pulldown: not swapped for pull-ups.
     expect(counterpart(data, "band_lat_pulldown", "free")).toBeNull();
+  });
+
+  it("has a band version for a whole upper-body machine day", () => {
+    const keys = [
+      "walking",
+      "incline_machine_press",
+      "lateral_raise",
+      "lat_pulldown",
+      "preacher_curl",
+      "pec_deck",
+      "reverse_fly",
+      "triceps_machine",
+    ];
+    expect(planSwaps(data, keys, "bands")).toEqual([
+      null,
+      "band_incline_press",
+      "band_lateral_raise",
+      "band_lat_pulldown",
+      "band_curl",
+      "band_fly",
+      "band_pull_apart",
+      "band_triceps_pushdown",
+    ]);
+  });
+
+  it("only leaves grip work, carries and get-ups without a band version", () => {
+    const left = builtinExercises.filter((e) => needsGym(e) && !counterpart(data, e.key, "bands")).map((e) => e.key);
+    expect(left).toEqual(["reverse_curl", "wrist_curl", "turkish_get_up", "farmers_walk"]);
   });
 });

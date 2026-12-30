@@ -7,7 +7,7 @@ import { useApp } from "../../ui/context";
 import { useFeedback } from "../../ui/feedback";
 import { ExercisePicker } from "../../ui/ExercisePicker";
 import { formatDate, formatTimes, styleName } from "../../ui/text";
-import { initialSets, startPlanned } from "../../ui/workoutOps";
+import { initialSets, switchedSets, startPlanned } from "../../ui/workoutOps";
 import { needsGym, planSwaps } from "../../domain/switch";
 import { optimizedOrder } from "../../domain/order";
 import { StyleSheet } from "../../ui/StyleSheet";
@@ -378,7 +378,7 @@ export const WorkoutScreen = ({ id }: { id: string }) => {
             );
             unstarted.forEach((e, i) => {
               const to = swaps[i];
-              if (to) actions.replaceExercise(workout, e.id, to, initialSets(data, to, workout.id));
+              if (to) actions.replaceExercise(workout, e.id, to, switchedSets(data, to, e.sets, workout.id));
             });
             const swapped = swaps.filter(Boolean).length;
             // On a day with only a band, say what still needs the gym.
