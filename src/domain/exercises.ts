@@ -192,6 +192,7 @@ const defs: Def[] = [
   ["farmers_walk", "Farmer's Walk", "Farmer's Walk", "dumbbell", "weight", "core", ["forearms", "upperBack"], ["abs"], ["shrug"]],
   // Resistance bands: reps only. Their pull grows with the stretch, so there is no weight to log.
   ["band_chest_press", "Brustdrücken (Band)", "Band Chest Press", "band", "bodyweight", "push", ["chest"], ["triceps", "shoulders"], ["machine_chest_press", "push_up"]],
+  ["band_fly", "Butterfly (Band)", "Band Chest Fly", "band", "bodyweight", "push", ["chest"], ["shoulders"], ["pec_deck", "cable_fly"]],
   ["band_row", "Rudern (Band)", "Band Row", "band", "bodyweight", "pull", ["upperBack", "lats"], ["biceps", "rearDelts"], ["cable_row", "machine_row"]],
   ["band_lat_pulldown", "Latzug (Band)", "Band Lat Pulldown", "band", "bodyweight", "pull", ["lats"], ["biceps", "upperBack"], ["lat_pulldown"]],
   ["band_shoulder_press", "Schulterdrücken (Band)", "Band Shoulder Press", "band", "bodyweight", "push", ["shoulders"], ["triceps"], ["machine_shoulder_press", "db_shoulder_press"]],

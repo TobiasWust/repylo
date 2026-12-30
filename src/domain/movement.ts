@@ -60,7 +60,7 @@ const classes: Record<Movement, readonly string[]> = {
     "band_chest_press",
   ],
   inclinePress: ["incline_bench_press", "incline_db_press", "incline_machine_press"],
-  fly: ["pec_deck", "crossover_machine", "cable_fly", "db_fly", "egym_butterfly"],
+  fly: ["pec_deck", "crossover_machine", "cable_fly", "db_fly", "egym_butterfly", "band_fly"],
   dip: ["dips", "machine_dips"],
   verticalPress: [
     "overhead_press",

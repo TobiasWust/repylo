@@ -140,6 +140,7 @@ export const synonyms: Readonly<Record<string, readonly string[]>> = {
   ab_machine: ["Bauchtrainer", "Bauchpresse", "Crunch-Maschine", "Ab Crunch"],
   squat: ["Kniebeugen", "Back Squat"],
   band_chest_press: ["Gummiband Brustdrücken", "Theraband Brustdrücken", "Resistance Band Chest Press"],
+  band_fly: ["Gummiband Butterfly", "Theraband Butterfly", "Fliegende mit Band", "Band Flys", "Resistance Band Fly"],
   band_row: ["Gummiband Rudern", "Theraband Rudern", "Resistance Band Row"],
   band_lat_pulldown: ["Gummiband Latziehen", "Theraband Latzug", "Resistance Band Pulldown"],
   band_shoulder_press: ["Gummiband Schulterdrücken", "Theraband Schulterdrücken", "Resistance Band Overhead Press"],

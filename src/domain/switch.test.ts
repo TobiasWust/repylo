@@ -63,7 +63,17 @@ describe("switching equipment", () => {
   });
 
   it("moves a workout to bands without doubling an exercise, and leaves bodyweight work alone", () => {
-    const keys = ["bench_press", "db_bench_press", "face_pull", "reverse_fly", "egym_leg_press", "push_up", "pull_up", "pec_deck"];
+    const keys = [
+      "bench_press",
+      "db_bench_press",
+      "face_pull",
+      "reverse_fly",
+      "egym_leg_press",
+      "push_up",
+      "pull_up",
+      "pec_deck",
+      "leg_press_calf_raise",
+    ];
     expect(planSwaps(data, keys, "bands")).toEqual([
       "band_chest_press",
       null,
@@ -72,6 +82,7 @@ describe("switching equipment", () => {
       "band_squat",
       null,
       "band_lat_pulldown",
+      "band_fly",
       null,
     ]);
     // Already in the workout: not added a second time.
@@ -81,11 +92,13 @@ describe("switching equipment", () => {
   it("takes the closest band movement, but never sends EGYM to a machine instead", () => {
     expect(counterpart(data, "hammer_curl", "bands")).toBe("band_curl");
     expect(counterpart(data, "lunge", "bands")).toBe("band_squat");
-    expect(counterpart(data, "egym_butterfly", "bands")).toBeNull();
+    expect(counterpart(data, "egym_butterfly", "bands")).toBe("band_fly");
+    expect(counterpart(data, "egym_adductor", "bands")).toBeNull();
   });
 
   it("goes back from bands to loaded exercises", () => {
     expect(counterpart(data, "band_chest_press", "free")).toBe("bench_press");
+    expect(counterpart(data, "band_fly", "machines")).toBe("pec_deck");
     expect(counterpart(data, "band_row", "machines")).toBe("cable_row");
     expect(counterpart(data, "band_row", "egym")).toBe("egym_seated_row");
     // Like the lat pulldown: not swapped for pull-ups.
